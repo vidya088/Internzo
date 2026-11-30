@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper auth-wrapper-wide">
+    <section class="card auth-card">
+        <h1 class="page-title">Create Your Account</h1>
+        <p class="card-meta">
+            Register via Firebase Authentication and set up your profile for personalized opportunity matching.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" id="register-form">
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ form_data.name }}"
+                        placeholder="e.g., Ananya Sharma"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ form_data.email }}"
+                        placeholder="you@example.com"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="password">Password * <span class="hint">(min 6 characters)</span></label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="6"
+                        placeholder="Create a strong password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        minlength="6"
+                        placeholder="Re-enter password"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Account Role *</label>
+                <select id="role" name="role" required>
+                    <option value="youth" {% if form_data.role == 'youth' %}selected{% endif %}>
+                        Youth (Browse &amp; discover internships / skill programs)
+                    </option>
+                    <option value="provider" {% if form_data.role == 'provider' %}selected{% endif %}>
+                        Provider (Organization posting opportunities)
+                    </option>
+                </select>
+                <small class="field-help">Admin accounts cannot be created through self-registration.</small>
+            </div>
+
+            <div id="youth-profile-fields" class="profile-section-box">
+                <h2 class="section-subtitle">Youth Profile Details</h2>
+                <p class="card-meta">Used to power your personalized dashboard and opportunity recommendations.</p>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="education">Highest Education</label>
+                        <select id="education" name="education">
+                            <option value="">Select education level...</option>
+                            {% set edu_options = [
+                                "High School / 12th",
+                                "Diploma / Polytechnic",
+                                "Undergraduate / Bachelor's",
+                                "Postgraduate / Master's",
+                                "Bootcamp / Certification",
+                                "PhD / Doctorate"
+                            ] %}
+                            {% for option in edu_options %}
+                                <option value="{{ option }}" {% if form_data.education == option %}selected{% endif %}>
+                                    {{ option }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preferredLocation">Preferred Location</label>
+                        <input
+                            type="text"
+                            id="preferredLocation"
+                            name="preferredLocation"
+                            value="{{ form_data.preferredLocation }}"
+                            placeholder="e.g., Bengaluru, Mumbai, or Remote"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="skills">Skills <span class="hint">(comma-separated)</span></label>
+                    <input
+                        type="text"
+                        id="skills"
+                        name="skills"
+                        value="{{ form_data.skills }}"
+                        placeholder="e.g., Python, Flask, HTML, CSS, SQL"
+                        data-tag-preview="skills-preview"
+                    >
+                    <div id="skills-preview" class="tag-list preview-tags"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="interests">Areas of Interest <span class="hint">(comma-separated)</span></label>
+                    <input
+                        type="text"
+                        id="interests"
+                        name="interests"
+                        value="{{ form_data.interests }}"
+                        placeholder="e.g., Web Development, Data Science, UI/UX"
+                        data-tag-preview="interests-preview"
+                    >
+                    <div id="interests-preview" class="tag-list preview-tags"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <p class="auth-footer">
+            Already registered?
+            <a href="{{ url_for('auth.login') }}">Sign in here</a>
+        </p>
+    </section>
+</div>
+{% endblock %}

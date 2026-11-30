@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Discover Opportunities | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-title">Discover Opportunities</h1>
+        <p class="card-meta">
+            Showing approved opportunities from the <code>listings</code> collection ranked by your youth profile
+            ({{ recommendations|length }} of {{ total_approved }} approved listings shown).
+        </p>
+    </div>
+    <div class="action-row">
+        <a href="{{ url_for('youth.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-secondary">Update Preferences</a>
+    </div>
+</section>
+
+<section class="card filter-card">
+    <form method="GET" action="{{ url_for('youth.discover') }}" class="filter-form">
+        <div class="filter-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="q">Search Keyword</label>
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    value="{{ filters.q }}"
+                    placeholder="Title, skill, eligibility..."
+                >
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="type">Opportunity Type</label>
+                <select id="type" name="type">
+                    <option value="all" {% if filters.type == 'all' %}selected{% endif %}>All Types</option>
+                    <option value="internship" {% if filters.type == 'internship' %}selected{% endif %}>Internship</option>
+                    <option value="skill-development" {% if filters.type == 'skill-development' %}selected{% endif %}>Skill Development</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="location">Location</label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    value="{{ filters.location }}"
+                    placeholder="e.g., Remote or Bengaluru"
+                >
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="sort">Sort By</label>
+                <select id="sort" name="sort">
+                    <option value="recommended" {% if filters.sort == 'recommended' %}selected{% endif %}>Best Profile Match</option>
+                    <option value="deadline" {% if filters.sort == 'deadline' %}selected{% endif %}>Earliest Deadline</option>
+                    <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-actions">
+            <label class="checkbox-inline">
+                <input type="checkbox" name="only_matches" value="1" {% if filters.only_matches %}checked{% endif %}>
+                Show only opportunities matching my profile (score &gt; 0%)
+            </label>
+            <div class="action-row">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="{{ url_for('youth.discover') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+</section>
+
+{% if recommendations %}
+    <section class="opportunity-grid">
+        {% for item in recommendations %}
+            {% set listing = item.listing %}
+            <article class="card opportunity-card">
+                <div class="opportunity-top">
+                    <span class="badge {% if listing.type == 'internship' %}badge-type-internship{% else %}badge-type-skill{% endif %}">
+                        {{ listing.type | replace('-', ' ') | title if listing.type else 'Opportunity' }}
+                    </span>
+                    <span class="match-score {% if item.score >= 60 %}score-high{% elif item.score >= 30 %}score-medium{% else %}score-low{% endif %}">
+                        {{ item.score }}% Match
+                    </span>
+                </div>
+
+                <h2 class="card-title">{{ listing.title or 'Untitled Opportunity' }}</h2>
+                <p class="card-meta">
+                    📍 {{ listing.location or 'Not specified' }}
+                    {% if listing.duration %} &middot; ⏱ {{ listing.duration }}{% endif %}
+                    {% if listing.formatted_deadline %} &middot; 📅 {{ listing.formatted_deadline }}{% endif %}
+                </p>
+
+                <p class="opportunity-desc">
+                    {{ (listing.description or '')[:160] }}{% if (listing.description or '')|length > 160 %}...{% endif %}
+                </p>
+
+                {% if listing.eligibility %}
+                    <p class="small-note"><strong>Eligibility:</strong> {{ listing.eligibility }}</p>
+                {% endif %}
+
+                {% if listing.skills %}
+                    <div class="tag-list" style="margin: 0.65rem 0;">
+                        {% for skill in listing.skills %}
+                            <span class="tag-pill {% if skill in item.matched_skills %}tag-pill-matched{% endif %}">
+                                {{ skill }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if item.reasons %}
+                    <ul class="match-reasons">
+                        {% for reason in item.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="opportunity-actions">
+                    <a href="{{ url_for('youth.listing_detail', listing_id=listing.id) }}" class="btn btn-primary">
+                        View Details
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="card empty-state">
+        <h2 class="card-title">No Matching Approved Opportunities Found</h2>
+        <p class="muted-text">
+            Try clearing your filters or adding more skills and interests to your youth profile.
+        </p>
+        <div class="action-row" style="justify-content: center;">
+            <a href="{{ url_for('youth.discover') }}" class="btn btn-secondary">Clear Filters</a>
+            <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-primary">Update Profile</a>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

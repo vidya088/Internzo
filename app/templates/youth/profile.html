@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-title">Youth Profile</h1>
+        <p class="card-meta">View and update your Firestore profile used for opportunity recommendations.</p>
+    </div>
+    <div class="action-row">
+        <a href="{{ url_for('youth.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        {% if not edit_mode %}
+            <a href="{{ url_for('youth.profile', edit=1) }}#edit-profile-section" class="btn btn-primary">Edit Profile</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="profile-layout">
+    <section class="card">
+        <div class="section-header-inline">
+            <h2 class="card-title" style="margin-bottom: 0;">Profile Information</h2>
+            <span class="badge badge-approved">{{ profile.role }}</span>
+        </div>
+
+        <dl class="profile-details-list">
+            <div class="profile-detail-row">
+                <dt>Full Name</dt>
+                <dd>{{ profile.name or 'Not provided' }}</dd>
+            </div>
+            <div class="profile-detail-row">
+                <dt>Email</dt>
+                <dd>{{ profile.email or 'Not provided' }}</dd>
+            </div>
+            <div class="profile-detail-row">
+                <dt>Role</dt>
+                <dd>{{ profile.role }}</dd>
+            </div>
+            <div class="profile-detail-row">
+                <dt>Education</dt>
+                <dd>{{ profile.education or 'Not specified' }}</dd>
+            </div>
+            <div class="profile-detail-row">
+                <dt>Preferred Location</dt>
+                <dd>{{ profile.preferredLocation or 'Not specified' }}</dd>
+            </div>
+            <div class="profile-detail-row">
+                <dt>Skills</dt>
+                <dd>
+                    {% if profile.skills %}
+                        <div class="tag-list">
+                            {% for skill in profile.skills %}
+                                <span class="tag-pill">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <span class="muted-text">No skills listed</span>
+                    {% endif %}
+                </dd>
+            </div>
+            <div class="profile-detail-row">
+                <dt>Interests</dt>
+                <dd>
+                    {% if profile.interests %}
+                        <div class="tag-list">
+                            {% for interest in profile.interests %}
+                                <span class="tag-pill tag-pill-interest">{{ interest }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <span class="muted-text">No interests listed</span>
+                    {% endif %}
+                </dd>
+            </div>
+        </dl>
+
+        <div class="completeness-mini">
+            <div class="section-header-inline" style="margin-bottom: 0.4rem;">
+                <span class="snapshot-label">Profile Completeness</span>
+                <strong>{{ completeness.percent }}%</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ completeness.percent }}%;"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card {% if edit_mode %}card-highlight{% endif %}" id="edit-profile-section">
+        <h2 class="card-title">Update Profile</h2>
+        <p class="card-meta">Changes save directly to Firestore and immediately refresh your recommendations.</p>
+
+        <form method="POST" action="{{ url_for('youth.profile') }}">
+            <input type="hidden" name="role" value="youth">
+
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ profile.name }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    value="{{ profile.email }}"
+                    readonly
+                    class="input-readonly"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="education">Education</label>
+                {% set edu_options = [
+                    "High School / 12th",
+                    "Diploma / Polytechnic",
+                    "Undergraduate / Bachelor's",
+                    "Postgraduate / Master's",
+                    "Bootcamp / Certification",
+                    "PhD / Doctorate"
+                ] %}
+                <select id="education" name="education">
+                    <option value="">Select education level...</option>
+                    {% if profile.education and profile.education not in edu_options %}
+                        <option value="{{ profile.education }}" selected>{{ profile.education }}</option>
+                    {% endif %}
+                    {% for option in edu_options %}
+                        <option value="{{ option }}" {% if profile.education == option %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="preferredLocation">Preferred Location</label>
+                <input
+                    type="text"
+                    id="preferredLocation"
+                    name="preferredLocation"
+                    value="{{ profile.preferredLocation }}"
+                    placeholder="e.g., Bengaluru, Mumbai, or Remote"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills <span class="hint">(comma-separated)</span></label>
+                <input
+                    type="text"
+                    id="skills"
+                    name="skills"
+                    value="{{ skills_str }}"
+                    placeholder="e.g., Python, Flask, SQL, Git"
+                    data-tag-preview="edit-skills-preview"
+                >
+                <div id="edit-skills-preview" class="tag-list preview-tags"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="interests">Interests <span class="hint">(comma-separated)</span></label>
+                <input
+                    type="text"
+                    id="interests"
+                    name="interests"
+                    value="{{ interests_str }}"
+                    placeholder="e.g., Backend Development, AI, Cybersecurity"
+                    data-tag-preview="edit-interests-preview"
+                >
+                <div id="edit-interests-preview" class="tag-list preview-tags"></div>
+            </div>
+
+            <div class="action-row">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{{ url_for('youth.discover') }}" class="btn btn-secondary">Discover Matches</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
