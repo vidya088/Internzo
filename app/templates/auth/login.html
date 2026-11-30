@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Login – Youth Skill & Internship Finder{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h1 class="auth-title">🎓 Sign In</h1>
+        <p class="auth-subtitle">Youth Skill &amp; Internship Finder &mdash; 1BCP308</p>
+
+        <!-- Firebase JS SDK handles auth; sends idToken to this form -->
+        <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+            <input type="hidden" name="idToken" id="idToken">
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="width:100%" onclick="signIn()">
+                Sign In
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account? <a href="#">Register</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Firebase JS SDK (Auth) – replace config values with your project's config -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword }
+        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // TODO: Replace with your Firebase project config
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.signIn = async function () {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const credential = await signInWithEmailAndPassword(auth, email, password);
+            const idToken = await credential.user.getIdToken();
+            document.getElementById('idToken').value = idToken;
+            document.getElementById('loginForm').submit();
+        } catch (err) {
+            alert('Login failed: ' + err.message);
+        }
+    };
+</script>
+{% endblock %}

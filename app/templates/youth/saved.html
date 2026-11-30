@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Saved Opportunities{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Saved Opportunities</h1>
+<p class="page-subtitle">Opportunities you have bookmarked.</p>
+
+{% if listings %}
+{% for listing in listings %}
+<div class="card {% if listing.deadline_soon %}card-urgent{% endif %}">
+    <div class="card-header-row">
+        <span class="card-title">{{ listing.title }}</span>
+        {% if listing.deadline_soon %}
+            <span class="badge badge-urgent">⚠ Deadline Soon</span>
+        {% endif %}
+    </div>
+
+    <div class="card-meta">
+        Type: <strong>{{ listing.type | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location }}</strong> &nbsp;|&nbsp;
+        Deadline: <strong>{{ listing.deadline_str }}</strong>
+    </div>
+
+    <p class="card-desc">{{ listing.description[:180] }}{% if listing.description|length > 180 %}…{% endif %}</p>
+
+    <div class="card-actions">
+        <!-- Apply -->
+        <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-primary">Apply Now</button>
+        </form>
+
+        <!-- Unsave -->
+        <form method="POST" action="{{ url_for('youth.unsave_listing', saved_doc_id=listing.saved_doc_id) }}"
+              style="display:inline"
+              onsubmit="return confirm('Remove from saved?');">
+            <button type="submit" class="btn btn-secondary">Remove</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+    <p>You haven't saved any opportunities yet.</p>
+</div>
+{% endif %}
+{% endblock %}

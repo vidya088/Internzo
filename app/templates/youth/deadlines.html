@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Upcoming Deadlines{% endblock %}
+
+{% block content %}
+<h1 class="page-title">⏰ Upcoming Deadlines</h1>
+<p class="page-subtitle">Approved opportunities closing within the next 7 days.</p>
+
+{% if upcoming %}
+<div class="alert alert-warning">
+    <strong>{{ upcoming|length }} opportunit{{ 'y' if upcoming|length == 1 else 'ies' }}</strong>
+    closing soon. Act fast!
+</div>
+
+{% for listing in upcoming %}
+<div class="card card-urgent">
+    <div class="card-header-row">
+        <span class="card-title">{{ listing.title }}</span>
+        <span class="badge badge-urgent">⚠ Closes {{ listing.deadline_str }}</span>
+    </div>
+
+    <div class="card-meta">
+        Type: <strong>{{ listing.type | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location }}</strong> &nbsp;|&nbsp;
+        Duration: <strong>{{ listing.duration }}</strong>
+    </div>
+
+    <p class="card-desc">{{ listing.description[:180] }}{% if listing.description|length > 180 %}…{% endif %}</p>
+
+    <div class="card-actions">
+        <!-- Save -->
+        <form method="POST" action="{{ url_for('youth.save_listing', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-secondary">🔖 Save</button>
+        </form>
+        <!-- Apply -->
+        <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-primary">Apply Now</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+    <p>✅ No opportunities closing within the next 7 days.</p>
+</div>
+{% endif %}
+{% endblock %}
