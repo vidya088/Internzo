@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Create Youth Profile | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper auth-wrapper-wide">
+    <section class="card">
+        <h1 class="page-title">Create Your Youth Profile</h1>
+        <p class="card-meta">
+            Complete your profile information so we can recommend matching internships and skill development programs.
+        </p>
+
+        <form method="POST" action="{{ url_for('youth.create_profile') }}">
+            <input type="hidden" name="role" value="youth">
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ profile.name }}"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ profile.email }}"
+                        readonly
+                        class="input-readonly"
+                    >
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="role_display">Role</label>
+                    <input
+                        type="text"
+                        id="role_display"
+                        value="youth"
+                        readonly
+                        class="input-readonly"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="education">Education *</label>
+                    <select id="education" name="education" required>
+                        <option value="">Select education level...</option>
+                        {% set edu_options = [
+                            "High School / 12th",
+                            "Diploma / Polytechnic",
+                            "Undergraduate / Bachelor's",
+                            "Postgraduate / Master's",
+                            "Bootcamp / Certification",
+                            "PhD / Doctorate"
+                        ] %}
+                        {% if profile.education and profile.education not in edu_options %}
+                            <option value="{{ profile.education }}" selected>{{ profile.education }}</option>
+                        {% endif %}
+                        {% for option in edu_options %}
+                            <option value="{{ option }}" {% if profile.education == option %}selected{% endif %}>
+                                {{ option }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="preferredLocation">Preferred Location *</label>
+                <input
+                    type="text"
+                    id="preferredLocation"
+                    name="preferredLocation"
+                    value="{{ profile.preferredLocation }}"
+                    placeholder="e.g., Bengaluru, Hyderabad, Pune, or Remote"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills * <span class="hint">(comma-separated)</span></label>
+                <input
+                    type="text"
+                    id="skills"
+                    name="skills"
+                    value="{{ skills_str }}"
+                    placeholder="e.g., Python, Flask, HTML, CSS, Communication"
+                    data-tag-preview="create-skills-preview"
+                    required
+                >
+                <div id="create-skills-preview" class="tag-list preview-tags"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="interests">Interests * <span class="hint">(comma-separated)</span></label>
+                <input
+                    type="text"
+                    id="interests"
+                    name="interests"
+                    value="{{ interests_str }}"
+                    placeholder="e.g., Web Development, Data Analytics, Cloud Computing"
+                    data-tag-preview="create-interests-preview"
+                    required
+                >
+                <div id="create-interests-preview" class="tag-list preview-tags"></div>
+            </div>
+
+            <div class="action-row">
+                <button type="submit" class="btn btn-primary">Save Youth Profile</button>
+                <a href="{{ url_for('youth.dashboard') }}" class="btn btn-secondary">Go to Dashboard</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
