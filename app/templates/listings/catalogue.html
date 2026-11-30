@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Opportunity Catalogue &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="catalogue-hero">
+    <div class="catalogue-hero-text">
+        <h1>Explore Opportunities</h1>
+        <p>Discover verified internships, apprenticeships, workshops, and skill-development courses tailored for youth.</p>
+    </div>
+
+    <div class="type-pills" role="navigation" aria-label="Filter by opportunity type">
+        {% for pill in type_pills %}
+            <a href="{{ pill.url }}"
+               class="type-pill {% if pill.active %}active{% endif %}">
+                {{ pill.label }}
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+{% if error %}
+<div class="alert alert-warning" role="alert">
+    <strong>Database notice:</strong> {{ error }}
+</div>
+{% endif %}
+
+<section class="card filter-panel" aria-label="Search and filter opportunities">
+    <form id="listings-filter-form" method="get" action="{{ url_for('listings.catalogue') }}">
+        <div class="filter-grid">
+            <div class="form-group filter-search">
+                <label for="filter-q">Search Keywords</label>
+                <input
+                    type="text"
+                    id="filter-q"
+                    name="q"
+                    value="{{ filters.q }}"
+                    placeholder="Title, keyword, skill, or description..."
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="filter-type">Opportunity Type</label>
+                <select id="filter-type" name="type">
+                    <option value="">All Opportunity Types</option>
+                    {% for type_key, type_label in filter_options.types %}
+                        <option value="{{ type_key }}" {% if filters.type == type_key %}selected{% endif %}>
+                            {{ type_label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-location">Location</label>
+                <input
+                    type="text"
+                    id="filter-location"
+                    name="location"
+                    list="location-options"
+                    value="{{ filters.location }}"
+                    placeholder="e.g. Remote, Bengaluru"
+                    autocomplete="off"
+                >
+                <datalist id="location-options">
+                    {% for loc in filter_options.locations %}
+                        <option value="{{ loc }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-skills">Skills</label>
+                <input
+                    type="text"
+                    id="filter-skills"
+                    name="skills"
+                    list="skill-options"
+                    value="{{ filters.skills }}"
+                    placeholder="e.g. Python, Communication"
+                    autocomplete="off"
+                >
+                <datalist id="skill-options">
+                    {% for skill in filter_options.skills %}
+                        <option value="{{ skill }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-eligibility">Eligibility</label>
+                <input
+                    type="text"
+                    id="filter-eligibility"
+                    name="eligibility"
+                    list="eligibility-options"
+                    value="{{ filters.eligibility }}"
+                    placeholder="e.g. Graduate, High School"
+                    autocomplete="off"
+                >
+                <datalist id="eligibility-options">
+                    {% for elig in filter_options.eligibilities %}
+                        <option value="{{ elig }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="filter-duration">Duration</label>
+                <input
+                    type="text"
+                    id="filter-duration"
+                    name="duration"
+                    list="duration-options"
+                    value="{{ filters.duration }}"
+                    placeholder="e.g. 3 months, 6 weeks"
+                    autocomplete="off"
+                >
+                <datalist id="duration-options">
+                    {% for dur in filter_options.durations %}
+                        <option value="{{ dur }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            {% if has_active_filters %}
+                <a href="{{ url_for('listings.catalogue') }}" class="btn btn-secondary">Clear Filters</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<div class="results-bar">
+    <p class="results-count">
+        Showing <strong>{{ filtered_count }}</strong> of <strong>{{ total_count }}</strong> approved
+        {{ "opportunity" if total_count == 1 else "opportunities" }}
+    </p>
+
+    {% if active_filter_items %}
+    <div class="active-filters" aria-label="Active filters">
+        {% for chip in active_filter_items %}
+            <span class="active-filter-chip">
+                {{ chip.label }}: {{ chip.value }}
+                <a href="{{ chip.remove_url }}" class="chip-remove" aria-label="Remove {{ chip.label }} filter">&times;</a>
+            </span>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+{% if listings %}
+<section class="listings-grid" aria-label="Opportunity listings">
+    {% for item in listings %}
+    <article class="card listing-card"
+             data-title="{{ item.title|lower }}"
+             data-type="{{ item.type_key }}"
+             data-location="{{ item.location|lower }}">
+        <div class="listing-card-header">
+            <span class="type-tag type-{{ item.type_key }}">{{ item.type_label }}</span>
+            <span class="badge badge-{{ item.status }}">{{ item.status }}</span>
+        </div>
+
+        <h2 class="card-title listing-title">
+            <a href="{{ url_for('listings.detail', listing_id=item.id) }}">{{ item.title }}</a>
+        </h2>
+
+        <div class="card-meta listing-meta">
+            <span><strong>Location:</strong> {{ item.location or "Not specified" }}</span>
+            <span><strong>Duration:</strong> {{ item.duration or "Not specified" }}</span>
+            <span><strong>Eligibility:</strong> {{ item.eligibility or "Open" }}</span>
+        </div>
+
+        <p class="listing-description">
+            {{ item.description or "No description provided." }}
+        </p>
+
+        {% if item.skills %}
+        <div class="skills-list" aria-label="Required skills">
+            {% for skill in item.skills[:4] %}
+                <a href="{{ url_for('listings.catalogue', skills=skill) }}" class="skill-tag">{{ skill }}</a>
+            {% endfor %}
+            {% if item.skills|length > 4 %}
+                <span class="skill-tag skill-tag-more">+{{ item.skills|length - 4 }} more</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="listing-card-footer">
+            <div class="deadline-info {% if item.is_expired %}deadline-expired{% endif %}">
+                <span class="deadline-label">Deadline:</span>
+                <strong>{{ item.deadline_display }}</strong>
+                {% if item.is_expired %}
+                    <span class="deadline-note">(Closed)</span>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('listings.detail', listing_id=item.id) }}" class="btn btn-primary">
+                View Details
+            </a>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="card empty-state">
+    {% if error %}
+        <h2>Opportunities Unavailable</h2>
+        <p>Connect Firebase Firestore by placing <code>serviceAccountKey.json</code> in the project root to view live listings.</p>
+    {% elif has_active_filters %}
+        <h2>No Matching Opportunities Found</h2>
+        <p>Try adjusting or clearing your search keywords and filter selections.</p>
+        <a href="{{ url_for('listings.catalogue') }}" class="btn btn-primary">Reset All Filters</a>
+    {% else %}
+        <h2>No Approved Opportunities Yet</h2>
+        <p>There are currently no approved opportunities available in the catalogue. Check back soon!</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/listings.js') }}"></script>
+{% endblock %}
