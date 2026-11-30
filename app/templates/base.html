@@ -21,16 +21,18 @@
                     <a href="#">My Applications</a>
                     <a href="#">Profile</a>
                 {% elif role == 'provider' %}
-                    <a href="#">My Listings</a>
-                    <a href="#">Post New</a>
-                    <a href="#">Profile</a>
+                    <a href="{{ url_for('provider.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('provider.listings') }}">My Listings</a>
+                    <a href="{{ url_for('provider.new_listing') }}">Post New</a>
+                    <a href="{{ url_for('provider.profile') }}">Profile</a>
+                    <a href="{{ url_for('provider.logout') }}">Logout</a>
                 {% elif role == 'admin' %}
                     <a href="#">Manage Listings</a>
                     <a href="#">Manage Users</a>
                     <a href="#">Manage Providers</a>
                 {% else %}
-                    <a href="#">Login</a>
-                    <a href="#">Register</a>
+                    <a href="{{ url_for('provider.login') }}">Login</a>
+                    <a href="{{ url_for('provider.register') }}">Register</a>
                 {% endif %}
             </nav>
         </div>

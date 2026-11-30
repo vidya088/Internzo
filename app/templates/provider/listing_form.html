@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if mode == 'edit' %}Edit Opportunity{% else %}Post New Opportunity{% endif %} &mdash; Youth Skill &amp; Internship Finder
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            {% if mode == 'edit' %}Edit Opportunity{% else %}Post New Opportunity{% endif %}
+        </h1>
+        <p class="card-meta">
+            Submit an internship, apprenticeship, workshop, or skill-development course for youth.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('provider.listings') }}" class="btn btn-secondary">Back to My Listings</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="alert alert-info">
+        All newly submitted or updated opportunities receive <strong>pending</strong> status and must be reviewed by an administrator before publication. Providers cannot self-approve listings.
+    </div>
+
+    <form
+        method="POST"
+        action="{% if mode == 'edit' %}{{ url_for('provider.edit_listing', listing_id=listing.id) }}{% else %}{{ url_for('provider.new_listing') }}{% endif %}"
+        id="opportunity-form"
+    >
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">Opportunity Title <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ form_data.get('title', '') }}"
+                    placeholder="e.g., Python &amp; Flask Backend Internship"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="type">Opportunity Type <span class="required-mark">*</span></label>
+                <select id="type" name="type" required>
+                    <option value="">-- Select Opportunity Type --</option>
+                    {% for value, label in opportunity_types %}
+                        <option value="{{ value }}" {% if form_data.get('type') == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Full Description <span class="required-mark">*</span></label>
+            <textarea
+                id="description"
+                name="description"
+                rows="5"
+                placeholder="Describe responsibilities, learning outcomes, and program structure..."
+                required
+            >{{ form_data.get('description', '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="skills">Required Skills (comma-separated) <span class="required-mark">*</span></label>
+            <input
+                type="text"
+                id="skills"
+                name="skills"
+                value="{{ form_data.get('skills', '') }}"
+                placeholder="e.g., Python, Flask, HTML, Git"
+                required
+            >
+            <div id="skills-preview" class="skill-tags" style="margin-top: 0.45rem;"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="eligibility">Eligibility Criteria <span class="required-mark">*</span></label>
+            <input
+                type="text"
+                id="eligibility"
+                name="eligibility"
+                value="{{ form_data.get('eligibility', '') }}"
+                placeholder="e.g., Undergraduate students or recent graduates aged 18-25"
+                required
+            >
+        </div>
+
+        <div class="form-row-three">
+            <div class="form-group">
+                <label for="duration">Duration <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="duration"
+                    name="duration"
+                    value="{{ form_data.get('duration', '') }}"
+                    placeholder="e.g., 3 months"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="deadline">Application Deadline <span class="required-mark">*</span></label>
+                <input
+                    type="date"
+                    id="deadline"
+                    name="deadline"
+                    value="{{ form_data.get('deadline', '') }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    value="{{ form_data.get('location', '') }}"
+                    placeholder="e.g., Bengaluru / Remote"
+                    required
+                >
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if mode == 'edit' %}Update &amp; Submit for Review{% else %}Submit Opportunity for Review{% endif %}
+            </button>
+            <a href="{{ url_for('provider.listings') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/provider.js') }}"></script>
+{% endblock %}

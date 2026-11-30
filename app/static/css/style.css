@@ -258,3 +258,303 @@ a:hover {
     font-size: 0.85rem;
     margin-top: auto;
 }
+
+/* ============================================================
+   Provider Module Extensions (Shared Design Compatible)
+   ============================================================ */
+
+.badge-verified { background-color: #dcfce7; color: #15803d; }
+
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 0.25rem;
+}
+
+.page-actions {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.section-subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e3a8a;
+    margin: 1.25rem 0 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Hero & Auth ---------- */
+.hero-card {
+    text-align: center;
+    padding: 2.25rem 1.5rem;
+}
+
+.hero-title {
+    font-size: 1.75rem;
+    color: #1e3a8a;
+    margin-bottom: 0.5rem;
+}
+
+.hero-subtitle {
+    color: #4b5563;
+    max-width: 650px;
+    margin: 0 auto 1.25rem;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.auth-container {
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.auth-footer {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: #4b5563;
+    text-align: center;
+}
+
+/* ---------- Grid & Form Layouts ---------- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.stat-card {
+    text-align: center;
+    margin-bottom: 0;
+    padding: 1.2rem;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #1e40af;
+    line-height: 1.2;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.two-col-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-row-three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.form-help {
+    display: block;
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.required-mark {
+    color: #dc2626;
+}
+
+/* ---------- Verification & Checklist ---------- */
+.verification-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.checklist {
+    padding-left: 1.25rem;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.checklist li {
+    margin-bottom: 0.4rem;
+}
+
+/* ---------- Filter Bar & Listings ---------- */
+.filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.filter-bar .form-group {
+    margin-bottom: 0;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.listing-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.listing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #f9fafb;
+}
+
+.listing-title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.type-pill {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.skill-tag {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.listing-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.listing-description {
+    color: #374151;
+    margin-bottom: 0.9rem;
+    white-space: pre-line;
+}
+
+.listing-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    padding: 0.85rem;
+    background-color: #f9fafb;
+    border-radius: 6px;
+    margin-bottom: 0.9rem;
+    font-size: 0.9rem;
+}
+
+.listing-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.status-note {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.listing-row-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.inline-form {
+    display: inline;
+}
+
+@media (max-width: 768px) {
+    .two-col-layout,
+    .form-row,
+    .form-row-three,
+    .filter-bar,
+    .listing-details {
+        grid-template-columns: 1fr;
+    }
+
+    .listing-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
