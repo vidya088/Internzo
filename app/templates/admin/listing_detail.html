@@ -17,11 +17,11 @@
     <div class="card">
         <h2 class="section-heading">Listing Information</h2>
         <table class="detail-table">
-            <tr><th>Type</th><td>{{ listing.type | capitalize }}</td></tr>
-            <tr><th>Location</th><td>{{ listing.location }}</td></tr>
-            <tr><th>Duration</th><td>{{ listing.duration }}</td></tr>
-            <tr><th>Deadline</th><td>{{ listing.deadline }}</td></tr>
-            <tr><th>Eligibility</th><td>{{ listing.eligibility }}</td></tr>
+            <tr><th>Type</th><td>{{ (listing.type or 'N/A') | capitalize }}</td></tr>
+            <tr><th>Location</th><td>{{ listing.location or 'N/A' }}</td></tr>
+            <tr><th>Duration</th><td>{{ listing.duration or 'N/A' }}</td></tr>
+            <tr><th>Deadline</th><td>{{ listing.deadline_str }}</td></tr>
+            <tr><th>Eligibility</th><td>{{ listing.eligibility or 'N/A' }}</td></tr>
             <tr>
                 <th>Skills Required</th>
                 <td>

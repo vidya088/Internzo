@@ -245,7 +245,10 @@ a:hover {
 }
 
 .badge-pending  { background-color: #fef9c3; color: #92400e; }
-.badge-approved { background-color: #dcfce7; color: #15803d; }
+.badge-approved,
+.badge-verified,
+.badge-accepted { background-color: #dcfce7; color: #15803d; }
+.badge-reviewed { background-color: #dbeafe; color: #1e40af; }
 .badge-rejected { background-color: #fee2e2; color: #b91c1c; }
 .badge-removed  { background-color: #f3f4f6; color: #6b7280; }
 

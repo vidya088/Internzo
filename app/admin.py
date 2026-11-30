@@ -8,10 +8,13 @@ Handles:
   - Provider info display alongside listing review
 """
 
+from datetime import datetime, timezone
 from flask import Blueprint, render_template, redirect, url_for, flash, session, request
 from app.firebase_config import get_db
 
 admin = Blueprint('admin', __name__, url_prefix='/admin')
+
+VALID_STATUSES = ('pending', 'approved', 'rejected', 'removed')
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -19,6 +22,24 @@ admin = Blueprint('admin', __name__, url_prefix='/admin')
 def require_admin():
     """Return True if the current session user is an admin, else False."""
     return session.get('role') == 'admin'
+
+
+def _format_deadline(listing):
+    """Attach a human-readable 'deadline_str' to a listing dict."""
+    deadline = listing.get('deadline')
+    if deadline is None:
+        listing['deadline_str'] = 'N/A'
+    elif hasattr(deadline, 'to_datetime'):
+        listing['deadline_str'] = deadline.to_datetime().strftime('%d %b %Y')
+    elif hasattr(deadline, 'timestamp'):
+        listing['deadline_str'] = datetime.fromtimestamp(
+            deadline.timestamp(), tz=timezone.utc
+        ).strftime('%d %b %Y')
+    elif isinstance(deadline, datetime):
+        listing['deadline_str'] = deadline.strftime('%d %b %Y')
+    else:
+        listing['deadline_str'] = str(deadline)
+    return listing
 
 
 # ── Routes ───────────────────────────────────────────────────────────────────
@@ -32,20 +53,20 @@ def dashboard():
 
     db = get_db()
 
-    # Count listings by status
-    statuses = ['pending', 'approved', 'rejected', 'removed']
+    # Count listings by status and collect pending listings in one pass for 'pending'
     counts = {}
-    for s in statuses:
-        docs = db.collection('listings').where('status', '==', s).stream()
-        counts[s] = sum(1 for _ in docs)
-
-    # Pending listings (shown directly on dashboard for quick action)
-    pending_docs = db.collection('listings').where('status', '==', 'pending').stream()
     pending_listings = []
-    for doc in pending_docs:
-        data = doc.to_dict()
-        data['id'] = doc.id
-        pending_listings.append(data)
+    for s in VALID_STATUSES:
+        docs = db.collection('listings').where('status', '==', s).stream()
+        if s == 'pending':
+            for doc in docs:
+                data = doc.to_dict()
+                data['id'] = doc.id
+                _format_deadline(data)
+                pending_listings.append(data)
+            counts[s] = len(pending_listings)
+        else:
+            counts[s] = sum(1 for _ in docs)
 
     return render_template(
         'admin/dashboard.html',
@@ -64,12 +85,15 @@ def listing_review():
 
     db = get_db()
     status_filter = request.args.get('status', 'pending')
+    if status_filter not in VALID_STATUSES:
+        status_filter = 'pending'
 
     docs = db.collection('listings').where('status', '==', status_filter).stream()
     listings = []
     for doc in docs:
         data = doc.to_dict()
         data['id'] = doc.id
+        _format_deadline(data)
 
         # Attach provider info
         provider_id = data.get('providerId')
@@ -105,6 +129,7 @@ def listing_detail(listing_id):
 
     listing = doc.to_dict()
     listing['id'] = doc.id
+    _format_deadline(listing)
 
     # Fetch provider details
     provider_id = listing.get('providerId')
@@ -129,7 +154,12 @@ def approve_listing(listing_id):
         return redirect(url_for('auth.login'))
 
     db = get_db()
-    db.collection('listings').document(listing_id).update({'status': 'approved'})
+    doc_ref = db.collection('listings').document(listing_id)
+    if not doc_ref.get().exists:
+        flash('Listing not found.', 'danger')
+        return redirect(url_for('admin.listing_review', status='pending'))
+
+    doc_ref.update({'status': 'approved'})
     flash('Listing approved successfully.', 'success')
     return redirect(url_for('admin.listing_review', status='pending'))
 
@@ -142,7 +172,12 @@ def reject_listing(listing_id):
         return redirect(url_for('auth.login'))
 
     db = get_db()
-    db.collection('listings').document(listing_id).update({'status': 'rejected'})
+    doc_ref = db.collection('listings').document(listing_id)
+    if not doc_ref.get().exists:
+        flash('Listing not found.', 'danger')
+        return redirect(url_for('admin.listing_review', status='pending'))
+
+    doc_ref.update({'status': 'rejected'})
     flash('Listing rejected.', 'warning')
     return redirect(url_for('admin.listing_review', status='pending'))
 
@@ -155,6 +190,11 @@ def remove_listing(listing_id):
         return redirect(url_for('auth.login'))
 
     db = get_db()
-    db.collection('listings').document(listing_id).update({'status': 'removed'})
+    doc_ref = db.collection('listings').document(listing_id)
+    if not doc_ref.get().exists:
+        flash('Listing not found.', 'danger')
+        return redirect(url_for('admin.listing_review', status='approved'))
+
+    doc_ref.update({'status': 'removed'})
     flash('Listing marked as removed.', 'info')
     return redirect(url_for('admin.listing_review', status='approved'))

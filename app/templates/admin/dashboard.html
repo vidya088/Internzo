@@ -46,11 +46,11 @@
 <div class="card">
     <div class="card-title">{{ listing.title }}</div>
     <div class="card-meta">
-        Type: {{ listing.type | capitalize }} &nbsp;|&nbsp;
-        Location: {{ listing.location }} &nbsp;|&nbsp;
-        Deadline: {{ listing.deadline }}
+        Type: {{ (listing.type or 'N/A') | capitalize }} &nbsp;|&nbsp;
+        Location: {{ listing.location or 'N/A' }} &nbsp;|&nbsp;
+        Deadline: {{ listing.deadline_str }}
     </div>
-    <p class="card-desc">{{ listing.description[:160] }}{% if listing.description|length > 160 %}…{% endif %}</p>
+    <p class="card-desc">{{ (listing.description or '')[:160] }}{% if (listing.description or '')|length > 160 %}…{% endif %}</p>
     <div class="card-actions">
         <a href="{{ url_for('admin.listing_detail', listing_id=listing.id) }}" class="btn btn-secondary">View Details</a>
         <form method="POST" action="{{ url_for('admin.approve_listing', listing_id=listing.id) }}" style="display:inline">

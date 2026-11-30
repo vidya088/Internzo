@@ -25,9 +25,9 @@
     </div>
 
     <div class="card-meta">
-        Type: <strong>{{ listing.type | capitalize }}</strong> &nbsp;|&nbsp;
-        Location: <strong>{{ listing.location }}</strong> &nbsp;|&nbsp;
-        Deadline: <strong>{{ listing.deadline }}</strong>
+        Type: <strong>{{ (listing.type or 'N/A') | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location or 'N/A' }}</strong> &nbsp;|&nbsp;
+        Deadline: <strong>{{ listing.deadline_str }}</strong>
     </div>
 
     <!-- Provider Info -->
@@ -43,7 +43,7 @@
     </div>
     {% endif %}
 
-    <p class="card-desc">{{ listing.description[:200] }}{% if listing.description|length > 200 %}…{% endif %}</p>
+    <p class="card-desc">{{ (listing.description or '')[:200] }}{% if (listing.description or '')|length > 200 %}…{% endif %}</p>
 
     <div class="card-actions">
         <a href="{{ url_for('admin.listing_detail', listing_id=listing.id) }}" class="btn btn-secondary">Full Details</a>

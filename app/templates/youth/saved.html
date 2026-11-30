@@ -6,28 +6,44 @@
 <p class="page-subtitle">Opportunities you have bookmarked.</p>
 
 {% if listings %}
+{% set urgent_saved = listings | selectattr('deadline_soon') | list %}
+{% if urgent_saved %}
+<div class="alert alert-warning">
+    ⏰ <strong>Deadline Reminder:</strong>
+    {{ urgent_saved|length }} saved opportunit{{ 'y' if urgent_saved|length == 1 else 'ies' }}
+    closing within the next 7 days!
+</div>
+{% endif %}
+
 {% for listing in listings %}
 <div class="card {% if listing.deadline_soon %}card-urgent{% endif %}">
     <div class="card-header-row">
         <span class="card-title">{{ listing.title }}</span>
-        {% if listing.deadline_soon %}
-            <span class="badge badge-urgent">⚠ Deadline Soon</span>
-        {% endif %}
+        <div>
+            {% if listing.deadline_soon %}
+                <span class="badge badge-urgent">⚠ Deadline Soon</span>
+            {% endif %}
+            {% if listing.status != 'approved' %}
+                <span class="badge badge-{{ listing.status }}">{{ listing.status | capitalize }}</span>
+            {% endif %}
+        </div>
     </div>
 
     <div class="card-meta">
-        Type: <strong>{{ listing.type | capitalize }}</strong> &nbsp;|&nbsp;
-        Location: <strong>{{ listing.location }}</strong> &nbsp;|&nbsp;
+        Type: <strong>{{ (listing.type or 'N/A') | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location or 'N/A' }}</strong> &nbsp;|&nbsp;
         Deadline: <strong>{{ listing.deadline_str }}</strong>
     </div>
 
-    <p class="card-desc">{{ listing.description[:180] }}{% if listing.description|length > 180 %}…{% endif %}</p>
+    <p class="card-desc">{{ (listing.description or '')[:180] }}{% if (listing.description or '')|length > 180 %}…{% endif %}</p>
 
     <div class="card-actions">
-        <!-- Apply -->
+        <!-- Apply (only if approved) -->
+        {% if listing.status == 'approved' %}
         <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" style="display:inline">
             <button type="submit" class="btn btn-primary">Apply Now</button>
         </form>
+        {% endif %}
 
         <!-- Unsave -->
         <form method="POST" action="{{ url_for('youth.unsave_listing', saved_doc_id=listing.saved_doc_id) }}"

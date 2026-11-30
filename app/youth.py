@@ -20,8 +20,8 @@ youth = Blueprint('youth', __name__, url_prefix='/youth')
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def require_youth():
-    """Return True if the current session user is a youth, else False."""
-    return session.get('role') == 'youth'
+    """Return True if the current session user is an authenticated youth user."""
+    return session.get('role') == 'youth' and bool(session.get('user_id'))
 
 
 def get_user_id():
@@ -31,13 +31,15 @@ def get_user_id():
 
 def _deadline_flag(listing):
     """
-    Attach 'deadline_soon' (bool) and 'deadline_str' (str) to a listing dict.
+    Attach 'deadline_soon' (bool), 'deadline_str' (str), and 'deadline_dt' (datetime|None)
+    to a listing dict (in-memory only, not written to Firestore).
     Deadline is 'soon' if it falls within the next 7 days.
-    Works whether deadline is a Firestore Timestamp or a plain string.
+    Works whether deadline is a Firestore Timestamp, datetime, or ISO date string.
     """
     deadline = listing.get('deadline')
     listing['deadline_soon'] = False
     listing['deadline_str'] = 'N/A'
+    listing['deadline_dt'] = None
 
     if deadline is None:
         return listing
@@ -45,6 +47,8 @@ def _deadline_flag(listing):
     # Firestore Timestamp → datetime
     if hasattr(deadline, 'to_datetime'):
         deadline_dt = deadline.to_datetime()
+        if deadline_dt.tzinfo is None:
+            deadline_dt = deadline_dt.replace(tzinfo=timezone.utc)
     elif hasattr(deadline, 'timestamp'):
         # google.cloud.firestore_v1.base_document.Timestamp
         deadline_dt = datetime.fromtimestamp(deadline.timestamp(), tz=timezone.utc)
@@ -52,12 +56,19 @@ def _deadline_flag(listing):
         deadline_dt = deadline if deadline.tzinfo else deadline.replace(tzinfo=timezone.utc)
     else:
         # Plain string – best-effort parse
+        raw = str(deadline).strip()
         try:
-            deadline_dt = datetime.fromisoformat(str(deadline)).replace(tzinfo=timezone.utc)
+            deadline_dt = datetime.fromisoformat(raw)
+            if deadline_dt.tzinfo is None:
+                deadline_dt = deadline_dt.replace(tzinfo=timezone.utc)
+            # Treat date-only strings (YYYY-MM-DD) as end of day
+            if len(raw) == 10:
+                deadline_dt = deadline_dt.replace(hour=23, minute=59, second=59)
         except ValueError:
-            listing['deadline_str'] = str(deadline)
+            listing['deadline_str'] = raw
             return listing
 
+    listing['deadline_dt'] = deadline_dt
     listing['deadline_str'] = deadline_dt.strftime('%d %b %Y')
     now = datetime.now(tz=timezone.utc)
     listing['deadline_soon'] = now <= deadline_dt <= now + timedelta(days=7)
@@ -266,8 +277,8 @@ def deadlines():
         if listing['deadline_soon']:
             upcoming.append(listing)
 
-    # Sort by deadline ascending
-    upcoming.sort(key=lambda x: x.get('deadline_str', ''))
+    # Sort chronologically by parsed deadline ascending
+    upcoming.sort(key=lambda x: x.get('deadline_dt') or datetime.max.replace(tzinfo=timezone.utc))
 
     return render_template(
         'youth/deadlines.html',

@@ -19,12 +19,12 @@
     </div>
 
     <div class="card-meta">
-        Type: <strong>{{ listing.type | capitalize }}</strong> &nbsp;|&nbsp;
-        Location: <strong>{{ listing.location }}</strong> &nbsp;|&nbsp;
-        Duration: <strong>{{ listing.duration }}</strong>
+        Type: <strong>{{ (listing.type or 'N/A') | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location or 'N/A' }}</strong> &nbsp;|&nbsp;
+        Duration: <strong>{{ listing.duration or 'N/A' }}</strong>
     </div>
 
-    <p class="card-desc">{{ listing.description[:180] }}{% if listing.description|length > 180 %}…{% endif %}</p>
+    <p class="card-desc">{{ (listing.description or '')[:180] }}{% if (listing.description or '')|length > 180 %}…{% endif %}</p>
 
     <div class="card-actions">
         <!-- Save -->
