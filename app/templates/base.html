@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Youth Skill & Internship Finder{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block styles %}{% endblock %}
 </head>
 <body>
 
@@ -17,24 +18,26 @@
             <nav class="nav-links">
                 {% if role == 'youth' %}
                     <a href="{{ url_for('youth.dashboard') }}">Dashboard</a>
-                    <a href="{{ url_for('youth.discover') }}">Browse Listings</a>
-                    <a href="#">Saved</a>
-                    <a href="#">My Applications</a>
+                    <a href="{{ url_for('youth.discover') }}">Discover</a>
+                    <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
                     <a href="{{ url_for('youth.profile') }}">Profile</a>
                     <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'provider' %}
-                    <a href="#">My Listings</a>
-                    <a href="#">Post New</a>
-                    <a href="#">Profile</a>
-                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+                    <a href="{{ url_for('provider.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('provider.listings') }}">My Listings</a>
+                    <a href="{{ url_for('provider.new_listing') }}">Post New</a>
+                    <a href="{{ url_for('provider.profile') }}">Profile</a>
+                    <a href="{{ url_for('provider.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'admin' %}
-                    <a href="#">Manage Listings</a>
-                    <a href="#">Manage Users</a>
-                    <a href="#">Manage Providers</a>
+                    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('admin.listing_review', status='pending') }}">Review Listings</a>
                     <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% else %}
                     <a href="{{ url_for('auth.login') }}">Login</a>
                     <a href="{{ url_for('auth.register') }}">Register</a>
+                    <a href="{{ url_for('provider.login') }}">Provider Login</a>
+                    <a href="{{ url_for('provider.register') }}">Provider Register</a>
+                    <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
                 {% endif %}
             </nav>
         </div>

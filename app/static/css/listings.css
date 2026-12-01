@@ -1,0 +1,434 @@
+/* ============================================================
+   Catalogue & Listing Module Styles – listings.css
+   Follows the shared design system in style.css
+   ============================================================ */
+
+/* ---------- Catalogue Hero & Type Pills ---------- */
+.catalogue-hero {
+    margin-bottom: 1.5rem;
+}
+
+.catalogue-hero-text h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 0.35rem;
+}
+
+.catalogue-hero-text p {
+    color: #4b5563;
+    font-size: 0.98rem;
+    margin-bottom: 1rem;
+}
+
+.type-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.type-pill {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background-color: #ffffff;
+    color: #1e3a8a;
+    border: 1px solid #cbd5e1;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.type-pill:hover {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+    text-decoration: none;
+}
+
+.type-pill.active {
+    background-color: #1e40af;
+    color: #ffffff;
+    border-color: #1e40af;
+}
+
+/* ---------- Search & Filter Panel ---------- */
+.filter-panel {
+    padding: 1.25rem 1.5rem;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem 1rem;
+}
+
+.filter-panel .form-group {
+    margin-bottom: 0;
+}
+
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+/* ---------- Results Bar & Active Chips ---------- */
+.results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.results-count {
+    font-size: 0.92rem;
+    color: #4b5563;
+}
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.active-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: #dbeafe;
+    color: #1e40af;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}
+
+.chip-remove {
+    color: #1e3a8a;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0 0.1rem;
+}
+
+.chip-remove:hover {
+    color: #b91c1c;
+    text-decoration: none;
+}
+
+/* ---------- Listings Grid & Cards ---------- */
+.listings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.listing-card {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+    border: 1px solid #e5e7eb;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.listing-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(30, 58, 138, 0.08);
+}
+
+.listing-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.listing-title {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+}
+
+.listing-title a {
+    color: #1e3a8a;
+}
+
+.listing-title a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+.listing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.listing-description {
+    font-size: 0.92rem;
+    color: #374151;
+    margin-bottom: 0.9rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- Type Tags & Skill Chips ---------- */
+.type-tag {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.type-internship {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.type-apprenticeship {
+    background-color: #ede9fe;
+    color: #5b21b6;
+}
+
+.type-workshop {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
+
+.type-skill-development,
+.type-skill-development-course {
+    background-color: #ccfbf1;
+    color: #0f766e;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.skill-tag {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background-color: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+a.skill-tag:hover {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
+    text-decoration: none;
+}
+
+.skill-tag-more {
+    background-color: #ffffff;
+    color: #6b7280;
+}
+
+/* ---------- Card Footer & Deadlines ---------- */
+.listing-card-footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.deadline-info {
+    font-size: 0.85rem;
+    color: #374151;
+}
+
+.deadline-expired {
+    color: #b91c1c;
+}
+
+.deadline-note {
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* ---------- Empty State ---------- */
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.empty-state h2 {
+    color: #1e3a8a;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #4b5563;
+    margin-bottom: 1.25rem;
+}
+
+/* ---------- Opportunity Detail Page ---------- */
+.detail-nav {
+    margin-bottom: 1rem;
+}
+
+.back-link {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #1e40af;
+}
+
+.detail-card {
+    padding: 1.75rem;
+}
+
+.detail-header {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 1.25rem;
+}
+
+.detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.detail-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    line-height: 1.3;
+    margin-bottom: 0.45rem;
+}
+
+.detail-provider {
+    color: #4b5563;
+    font-size: 0.95rem;
+}
+
+.detail-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.summary-item {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+}
+
+.summary-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+}
+
+.summary-value {
+    font-size: 0.95rem;
+    color: #1f2937;
+}
+
+.detail-section {
+    margin-bottom: 1.4rem;
+}
+
+.detail-section h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 0.55rem;
+}
+
+.detail-description {
+    color: #2d2d2d;
+    white-space: pre-line;
+    font-size: 0.97rem;
+}
+
+.muted-text {
+    color: #6b7280;
+    font-size: 0.92rem;
+}
+
+.detail-footer {
+    padding-top: 1.25rem;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.detail-status-meta {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.detail-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 900px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .detail-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .listings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-card {
+        padding: 1.25rem;
+    }
+
+    .detail-title {
+        font-size: 1.35rem;
+    }
+}

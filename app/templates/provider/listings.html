@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}My Submitted Opportunities &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Submitted Opportunities</h1>
+        <p class="card-meta">
+            View all opportunities submitted by your organization and track their administrative approval status.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('provider.new_listing') }}" class="btn btn-primary">+ Post New Opportunity</a>
+    </div>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('provider.listings') }}" class="filter-bar">
+        <div class="form-group">
+            <label for="status">Approval Status</label>
+            <select id="status" name="status">
+                <option value="">All Statuses ({{ counts.total }})</option>
+                {% for st in listing_statuses %}
+                    <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>
+                        {{ st | capitalize }} ({{ counts.get(st, 0) }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="type">Opportunity Type</label>
+            <select id="type" name="type">
+                <option value="">All Types</option>
+                {% for value, label in opportunity_types %}
+                    <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if status_filter or type_filter %}
+                <a href="{{ url_for('provider.listings') }}" class="btn btn-secondary">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if listings %}
+    {% for item in listings %}
+        <article class="card listing-card">
+            <div class="listing-card-header">
+                <div>
+                    <div class="listing-title-line">
+                        <h2 class="card-title" style="margin-bottom: 0;">{{ item.title }}</h2>
+                        <span class="type-pill">{{ item.typeLabel }}</span>
+                    </div>
+                    <p class="card-meta" style="margin-top: 0.25rem; margin-bottom: 0;">
+                        <strong>Location:</strong> {{ item.location }} &middot;
+                        <strong>Duration:</strong> {{ item.duration }} &middot;
+                        <strong>Deadline:</strong> {{ item.deadlineDisplay }}
+                    </p>
+                </div>
+                <span class="badge badge-{{ item.status }}">{{ item.status }}</span>
+            </div>
+
+            <p class="listing-description">{{ item.description }}</p>
+
+            <div class="listing-details">
+                <div class="detail-item">
+                    <strong>Eligibility:</strong> {{ item.eligibility }}
+                </div>
+                <div class="detail-item">
+                    <strong>Required Skills:</strong>
+                    <div class="skill-tags" style="margin-top: 0.25rem;">
+                        {% for skill in item.skills %}
+                            <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="listing-card-footer">
+                <span class="status-note">
+                    {% if item.status == 'pending' %}
+                        Awaiting administrative review before appearing to youth.
+                    {% elif item.status == 'approved' %}
+                        Approved by admin and visible to youth.
+                    {% elif item.status == 'rejected' %}
+                        Rejected by admin. Edit details to resubmit for review.
+                    {% elif item.status == 'removed' %}
+                        Removed from active listings.
+                    {% endif %}
+                </span>
+
+                {% if item.status != 'removed' %}
+                    <div class="listing-row-actions">
+                        <a href="{{ url_for('provider.edit_listing', listing_id=item.id) }}" class="btn btn-secondary">
+                            Edit &amp; Resubmit
+                        </a>
+                        <form
+                            method="POST"
+                            action="{{ url_for('provider.remove_listing', listing_id=item.id) }}"
+                            class="inline-form remove-listing-form"
+                        >
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p class="card-meta" style="margin-bottom: 0.75rem;">
+            No opportunities match your current filter.
+        </p>
+        <a href="{{ url_for('provider.new_listing') }}" class="btn btn-primary">Post an Opportunity</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/provider.js') }}"></script>
+{% endblock %}

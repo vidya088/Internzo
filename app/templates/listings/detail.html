@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{% if listing %}{{ listing.title }} &mdash; {% endif %}Opportunity Details &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-nav">
+    <a href="{{ url_for('listings.catalogue') }}" class="back-link">&larr; Back to Opportunity Catalogue</a>
+</div>
+
+{% if error %}
+    <div class="alert alert-warning" role="alert">
+        <strong>Database notice:</strong> {{ error }}
+    </div>
+    <section class="card empty-state">
+        <h2>Unable to Load Opportunity</h2>
+        <p>Please ensure Firebase Firestore is configured and try again.</p>
+        <a href="{{ url_for('listings.catalogue') }}" class="btn btn-primary">Return to Catalogue</a>
+    </section>
+{% elif not listing %}
+    <section class="card empty-state">
+        <h2>Opportunity Not Found</h2>
+        <p>This opportunity does not exist or is not currently approved for public viewing.</p>
+        <a href="{{ url_for('listings.catalogue') }}" class="btn btn-primary">Browse Approved Opportunities</a>
+    </section>
+{% else %}
+    <article class="card detail-card">
+        <header class="detail-header">
+            <div class="detail-badges">
+                <span class="type-tag type-{{ listing.type_key }}">{{ listing.type_label }}</span>
+                <span class="badge badge-{{ listing.status }}">{{ listing.status }}</span>
+                {% if listing.is_expired %}
+                    <span class="badge badge-removed">Deadline Passed</span>
+                {% endif %}
+            </div>
+
+            <h1 class="detail-title">{{ listing.title }}</h1>
+
+            <p class="detail-provider">
+                <strong>Provider:</strong>
+                {% if provider and provider.get("organizationName") %}
+                    {{ provider.get("organizationName") }}
+                    {% if provider.get("location") %}
+                        &bull; {{ provider.get("location") }}
+                    {% endif %}
+                {% else %}
+                    {{ listing.providerId or "Not specified" }}
+                {% endif %}
+            </p>
+        </header>
+
+        <section class="detail-summary-grid" aria-label="Opportunity key details">
+            <div class="summary-item">
+                <span class="summary-label">Location</span>
+                <strong class="summary-value">{{ listing.location or "Not specified" }}</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Duration</span>
+                <strong class="summary-value">{{ listing.duration or "Not specified" }}</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Eligibility</span>
+                <strong class="summary-value">{{ listing.eligibility or "Open to all" }}</strong>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Application Deadline</span>
+                <strong class="summary-value {% if listing.is_expired %}deadline-expired{% endif %}">
+                    {{ listing.deadline_display }}
+                </strong>
+            </div>
+        </section>
+
+        <section class="detail-section">
+            <h2>About This Opportunity</h2>
+            <div class="detail-description">{{ listing.description or "No description provided." }}</div>
+        </section>
+
+        <section class="detail-section">
+            <h2>Skills Required / Covered</h2>
+            {% if listing.skills %}
+                <div class="skills-list">
+                    {% for skill in listing.skills %}
+                        <a href="{{ url_for('listings.catalogue', skills=skill) }}" class="skill-tag">
+                            {{ skill }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted-text">No specific skills listed.</p>
+            {% endif %}
+        </section>
+
+        {% if provider and provider.get("contact") %}
+        <section class="detail-section">
+            <h2>Provider Contact</h2>
+            <p>{{ provider.get("contact") }}</p>
+        </section>
+        {% endif %}
+
+        <footer class="detail-footer">
+            <div class="detail-status-meta">
+                <span>Listing Status: <span class="badge badge-{{ listing.status }}">{{ listing.status }}</span></span>
+            </div>
+
+            <div class="detail-actions">
+                <!-- Integration hook: Saved & Applications modules can mount Save / Apply buttons here using listing.id -->
+                <button type="button" class="btn btn-secondary" id="copy-listing-link">Copy Link</button>
+                <a href="{{ url_for('listings.catalogue') }}" class="btn btn-primary">Explore More Opportunities</a>
+            </div>
+        </footer>
+    </article>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/listings.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Provider Dashboard &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            {{ profile.organizationName if profile else 'Provider Dashboard' }}
+        </h1>
+        <p class="card-meta">
+            Manage your organization verification profile and submitted youth opportunities.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('provider.new_listing') }}" class="btn btn-primary">+ Post New Opportunity</a>
+        <a href="{{ url_for('provider.profile') }}" class="btn btn-secondary">Organization Profile</a>
+    </div>
+</div>
+
+{% if profile %}
+    {% set v_status = profile.verificationStatus %}
+    <div class="card verification-summary">
+        <div class="verification-header">
+            <div>
+                <h2 class="card-title">Organization Overview &amp; Verification</h2>
+                <p class="card-meta">
+                    <strong>Contact:</strong> {{ profile.contact }} &middot;
+                    <strong>Location:</strong> {{ profile.location }}
+                    {% if provider_email %}
+                        &middot; <strong>Account:</strong> {{ provider_email }}
+                    {% endif %}
+                </p>
+            </div>
+            <span class="badge badge-{{ v_status }}">Verification: {{ v_status }}</span>
+        </div>
+
+        {% if v_status == 'pending' %}
+            <div class="alert alert-warning" style="margin-bottom: 0;">
+                Your organization verification is <strong>pending</strong> administrative review. You can still submit opportunities, which will also undergo admin approval.
+            </div>
+        {% elif v_status == 'verified' %}
+            <div class="alert alert-success" style="margin-bottom: 0;">
+                Your organization is <strong>verified</strong>. Submitted opportunities still enter <strong>pending</strong> review before being published.
+            </div>
+        {% elif v_status == 'rejected' %}
+            <div class="alert alert-danger" style="margin-bottom: 0;">
+                Organization verification was <strong>rejected</strong>. Please update your <a href="{{ url_for('provider.profile') }}">organization profile</a> details for re-review.
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+
+<div class="stats-grid">
+    <div class="card stat-card">
+        <span class="stat-value">{{ counts.total }}</span>
+        <span class="stat-label">Total Submitted</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-value">{{ counts.pending }}</span>
+        <span class="stat-label">Pending Review</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-value">{{ counts.approved }}</span>
+        <span class="stat-label">Approved</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-value">{{ counts.rejected + counts.removed }}</span>
+        <span class="stat-label">Rejected / Removed</span>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-header">
+        <h2 class="card-title" style="margin-bottom: 0;">Recent Submitted Opportunities</h2>
+        <a href="{{ url_for('provider.listings') }}" class="btn btn-secondary">View All ({{ counts.total }})</a>
+    </div>
+
+    {% if listings %}
+        <div class="listing-stack">
+            {% for item in listings %}
+                <div class="listing-row">
+                    <div class="listing-row-main">
+                        <div class="listing-title-line">
+                            <strong>{{ item.title }}</strong>
+                            <span class="type-pill">{{ item.typeLabel }}</span>
+                            <span class="badge badge-{{ item.status }}">{{ item.status }}</span>
+                        </div>
+                        <p class="card-meta" style="margin-bottom: 0.25rem;">
+                            {{ item.location }} &middot; Duration: {{ item.duration }} &middot; Deadline: {{ item.deadlineDisplay }}
+                        </p>
+                        {% if item.skills %}
+                            <div class="skill-tags">
+                                {% for skill in item.skills %}
+                                    <span class="skill-tag">{{ skill }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="listing-row-actions">
+                        {% if item.status != 'removed' %}
+                            <a href="{{ url_for('provider.edit_listing', listing_id=item.id) }}" class="btn btn-secondary">Edit</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="card-meta" style="margin-top: 0.75rem; margin-bottom: 0;">
+            You have not submitted any opportunities yet.
+            <a href="{{ url_for('provider.new_listing') }}">Post your first opportunity</a>.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

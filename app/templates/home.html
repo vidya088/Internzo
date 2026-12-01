@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Home &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<section class="hero-card card">
+    <h1 class="hero-title">Youth Skill Development &amp; Internship Finder</h1>
+    <p class="hero-subtitle">
+        Connecting youth with verified internships, apprenticeships, workshops, and skill-development courses.
+    </p>
+
+    <div class="hero-actions">
+        {% if role == 'provider' %}
+            <a href="{{ url_for('provider.dashboard') }}" class="btn btn-primary">Go to Provider Dashboard</a>
+            <a href="{{ url_for('provider.new_listing') }}" class="btn btn-secondary">Post an Opportunity</a>
+        {% else %}
+            <a href="{{ url_for('provider.login') }}" class="btn btn-primary">Provider Login</a>
+            <a href="{{ url_for('provider.register') }}" class="btn btn-secondary">Register as a Provider</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="stats-grid">
+    <div class="card">
+        <h2 class="card-title">1. Register Your Organization</h2>
+        <p class="card-meta">Create a Firebase-authenticated provider account and submit your organization details for verification.</p>
+    </div>
+    <div class="card">
+        <h2 class="card-title">2. Post Opportunities</h2>
+        <p class="card-meta">Submit internships, apprenticeships, workshops, and skill-development courses with skills and deadlines.</p>
+    </div>
+    <div class="card">
+        <h2 class="card-title">3. Track Admin Review</h2>
+        <p class="card-meta">Monitor whether submitted opportunities are pending review, approved, rejected, or removed.</p>
+    </div>
+</div>
+{% endblock %}

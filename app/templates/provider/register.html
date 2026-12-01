@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Provider Registration &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card auth-card">
+        <h1 class="page-title">Register as a Provider</h1>
+        <p class="card-meta">
+            Create an organization account to post internships, apprenticeships, workshops, and skill-development courses.
+        </p>
+
+        <form method="POST" action="{{ url_for('provider.register') }}" id="provider-register-form">
+            <h2 class="section-subtitle">Account Credentials (Firebase Authentication)</h2>
+
+            <div class="form-group">
+                <label for="email">Email Address <span class="required-mark">*</span></label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ form_data.get('email', '') }}"
+                    placeholder="hr@organization.org"
+                    required
+                >
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password <span class="required-mark">*</span></label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="6"
+                        placeholder="Minimum 6 characters"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password <span class="required-mark">*</span></label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        minlength="6"
+                        placeholder="Re-enter password"
+                        required
+                    >
+                </div>
+            </div>
+
+            <h2 class="section-subtitle">Organization Details &amp; Verification</h2>
+
+            <div class="form-group">
+                <label for="organizationName">Organization Name <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="organizationName"
+                    name="organizationName"
+                    value="{{ form_data.get('organizationName', '') }}"
+                    placeholder="e.g., BrightFuture Tech Foundation"
+                    required
+                >
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contact">Official Contact (Email or Phone) <span class="required-mark">*</span></label>
+                    <input
+                        type="text"
+                        id="contact"
+                        name="contact"
+                        value="{{ form_data.get('contact', '') }}"
+                        placeholder="e.g., +91-9876543210 or contact@org.in"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Organization Location <span class="required-mark">*</span></label>
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        value="{{ form_data.get('location', '') }}"
+                        placeholder="e.g., Bengaluru, Karnataka"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="alert alert-info">
+                New provider profiles start with <strong>pending</strong> verification status until reviewed by an administrator.
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create Provider Account</button>
+            </div>
+        </form>
+
+        <p class="auth-footer">
+            Already have a provider account?
+            <a href="{{ url_for('provider.login') }}">Log in here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/provider.js') }}"></script>
+{% endblock %}

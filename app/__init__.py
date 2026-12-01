@@ -34,17 +34,19 @@ def create_app():
         or os.getenv("SECRET_KEY")
         or "dev-internzo-secret-key-change-in-production"
     )
-    app.config["FIREBASE_API_KEY"] = os.getenv("FIREBASE_API_KEY") or os.getenv("FIREBASE_WEB_API_KEY", "")
+    app.config["FIREBASE_API_KEY"] = os.getenv("FIREBASE_API_KEY", "").strip()
     app.config["FIREBASE_WEB_CONFIG"] = _build_firebase_web_config()
 
     init_firebase()
 
     @app.context_processor
     def inject_user_context():
+        """Expose session role and user details to shared templates such as base.html."""
         return {
             "role": session.get("role"),
             "current_user_id": session.get("user_id"),
             "current_user_name": session.get("name"),
+            "current_email": session.get("email"),
         }
 
     @app.route("/health")
@@ -57,11 +59,17 @@ def create_app():
             "collections_count": len(collections),
         })
 
-    # Register blueprints here as modules are built
+    # Register each application module once.
     from app.auth import auth as auth_blueprint
+    from app.provider import provider as provider_blueprint
     from app.youth import youth as youth_blueprint
+    from app.listings import listings as listings_blueprint
+    from app.admin import admin as admin_blueprint
 
     app.register_blueprint(auth_blueprint)
+    app.register_blueprint(provider_blueprint)
     app.register_blueprint(youth_blueprint)
+    app.register_blueprint(listings_blueprint)
+    app.register_blueprint(admin_blueprint)
 
     return app
