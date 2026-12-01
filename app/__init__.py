@@ -67,5 +67,7 @@ def create_app():
     app.register_blueprint(auth_blueprint)
     app.register_blueprint(provider_blueprint)
     app.register_blueprint(youth_blueprint)
+    from app.listings import listings as listings_blueprint
+    app.register_blueprint(listings_blueprint)
 
     return app

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Youth Skill & Internship Finder{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block styles %}{% endblock %}
 </head>
 <body>
 
@@ -18,6 +19,7 @@
                 {% if role == 'youth' %}
                     <a href="{{ url_for('youth.dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('youth.discover') }}">Browse Listings</a>
+                    <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
                     <a href="#">Saved</a>
                     <a href="#">My Applications</a>
                     <a href="{{ url_for('youth.profile') }}">Profile</a>
@@ -38,6 +40,9 @@
                     <a href="{{ url_for('auth.register') }}">Register</a>
                     <a href="{{ url_for('provider.login') }}">Provider Login</a>
                     <a href="{{ url_for('provider.register') }}">Provider Register</a>
+                    <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
+                    <a href="#">Login</a>
+                    <a href="#">Register</a>
                 {% endif %}
             </nav>
         </div>
