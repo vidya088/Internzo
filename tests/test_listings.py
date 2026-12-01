@@ -189,10 +189,12 @@ class ListingsModuleTestCase(unittest.TestCase):
             "providers": self.fake_providers,
         })
 
-    def test_index_redirects_to_catalogue(self):
+    def test_home_route_is_unique_from_catalogue(self):
+        root_routes = [rule for rule in self.app.url_map.iter_rules() if rule.rule == "/"]
+        self.assertEqual(len(root_routes), 1)
+
         response = self.client.get("/")
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(response.location.endswith("/listings"))
+        self.assertEqual(response.status_code, 200)
 
     def test_catalogue_shows_only_approved_listings(self):
         with patch("app.listings.services.get_db", return_value=self.fake_db):

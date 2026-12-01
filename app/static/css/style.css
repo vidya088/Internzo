@@ -103,6 +103,11 @@ a:hover {
 
 .nav-logout {
     background-color: rgba(255, 255, 255, 0.12);
+    color: #fca5a5 !important;
+}
+
+.nav-logout:hover {
+    background-color: #dc2626 !important;
     color: #ffffff !important;
 }
 
@@ -256,13 +261,9 @@ a:hover {
 
 .badge-pending  { background-color: #fef9c3; color: #92400e; }
 .badge-approved,
-<<<<<<< HEAD
-.badge-verified { background-color: #dcfce7; color: #15803d; }
-=======
 .badge-verified,
 .badge-accepted { background-color: #dcfce7; color: #15803d; }
 .badge-reviewed { background-color: #dbeafe; color: #1e40af; }
->>>>>>> origin/feature/admin-tracking
 .badge-rejected { background-color: #fee2e2; color: #b91c1c; }
 .badge-removed  { background-color: #f3f4f6; color: #6b7280; }
 
@@ -276,7 +277,6 @@ a:hover {
     margin-top: auto;
 }
 
-<<<<<<< HEAD
 /* ============================================================
    Youth Profile & Provider Module Extensions
    ============================================================ */
@@ -290,20 +290,11 @@ a:hover {
     margin-bottom: 1.5rem;
 }
 
-=======
-
-/* ============================================================
-   Admin & Youth Module – Additional Styles (feature/admin-tracking)
-   ============================================================ */
-
-/* ---------- Page Titles ---------- */
->>>>>>> origin/feature/admin-tracking
 .page-title {
     font-size: 1.6rem;
     font-weight: 700;
     color: #1e3a8a;
-<<<<<<< HEAD
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.25rem;
 }
 
 .page-actions {
@@ -338,6 +329,10 @@ a:hover {
     margin-bottom: 0.85rem;
 }
 
+.section-header {
+    margin: 1.5rem 0 0.75rem;
+}
+
 .action-row,
 .form-actions {
     display: flex;
@@ -345,6 +340,10 @@ a:hover {
     flex-wrap: wrap;
     gap: 0.65rem;
     margin-top: 0.5rem;
+}
+
+.action-row {
+    margin-bottom: 1.5rem;
 }
 
 .muted-text {
@@ -418,8 +417,11 @@ a:hover {
 
 /* ---------- Auth Forms ---------- */
 .auth-wrapper {
+    display: flex;
+    justify-content: center;
     max-width: 480px;
     margin: 1.25rem auto;
+    padding: 2rem 1rem;
 }
 
 .auth-wrapper-wide {
@@ -433,6 +435,8 @@ a:hover {
 
 .auth-card {
     padding: 2rem;
+    width: 100%;
+    max-width: 420px;
 }
 
 .auth-footer {
@@ -466,15 +470,21 @@ a:hover {
 /* ---------- Stats & Progress ---------- */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 1rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 2rem;
 }
 
 .stat-card {
+    background: #ffffff;
+    border-radius: 10px;
     text-align: center;
-    padding: 1.25rem 1rem;
+    padding: 1.4rem 1rem;
     margin-bottom: 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
 }
 
 .stat-value {
@@ -747,6 +757,8 @@ a:hover {
 .empty-state {
     text-align: center;
     padding: 2.25rem 1.5rem;
+    color: #9ca3af;
+    font-size: 1rem;
 }
 
 /* ---------- Provider Listings ---------- */
@@ -854,7 +866,8 @@ a:hover {
 .detail-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
 }
 
 .detail-box {
@@ -908,33 +921,12 @@ a:hover {
         padding: 1.35rem;
     }
 }
-=======
-    margin-bottom: 0.25rem;
-}
 
+/* Admin dashboard and tracking */
 .page-subtitle {
     color: #6b7280;
     font-size: 0.95rem;
     margin-bottom: 1.5rem;
-}
-
-/* ---------- Stats Grid (Admin Dashboard) ---------- */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 1rem;
-    margin-bottom: 2rem;
-}
-
-.stat-card {
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 1.4rem 1rem;
-    text-align: center;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
 }
 
 .stat-number {
@@ -943,24 +935,10 @@ a:hover {
     line-height: 1;
 }
 
-.stat-label {
-    font-size: 0.85rem;
-    color: #6b7280;
-    font-weight: 500;
-}
-
 .stat-pending  .stat-number { color: #92400e; }
 .stat-approved .stat-number { color: #15803d; }
 .stat-rejected .stat-number { color: #b91c1c; }
 .stat-removed  .stat-number { color: #6b7280; }
-
-/* ---------- Section Headers ---------- */
-.section-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 1.5rem 0 0.75rem;
-}
 
 .section-header h2 {
     font-size: 1.1rem;
@@ -982,14 +960,6 @@ a:hover {
     font-weight: 600;
     color: #374151;
     margin: 1rem 0 0.4rem;
-}
-
-/* ---------- Action Row ---------- */
-.action-row {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
 }
 
 /* ---------- Card Enhancements ---------- */
@@ -1072,18 +1042,6 @@ a:hover {
     border-bottom-color: #ffffff;
 }
 
-/* ---------- Detail Page ---------- */
-.detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-    margin-bottom: 1.25rem;
-}
-
-@media (max-width: 700px) {
-    .detail-grid { grid-template-columns: 1fr; }
-}
-
 .detail-table {
     width: 100%;
     border-collapse: collapse;
@@ -1161,30 +1119,7 @@ a:hover {
 .step-success { background-color: #dcfce7; color: #15803d; }
 .step-fail    { background-color: #fee2e2; color: #b91c1c; }
 
-/* ---------- Empty State ---------- */
-.empty-state {
-    text-align: center;
-    padding: 3rem 1rem;
-    color: #9ca3af;
-    font-size: 1rem;
-}
-
 /* ---------- Auth Page ---------- */
-.auth-wrapper {
-    display: flex;
-    justify-content: center;
-    padding: 2rem 1rem;
-}
-
-.auth-card {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-    padding: 2.5rem 2rem;
-    width: 100%;
-    max-width: 420px;
-}
-
 .auth-title {
     font-size: 1.5rem;
     font-weight: 800;
@@ -1198,23 +1133,5 @@ a:hover {
     margin-bottom: 1.5rem;
 }
 
-.auth-footer {
-    text-align: center;
-    font-size: 0.88rem;
-    margin-top: 1.25rem;
-    color: #6b7280;
-}
-
-/* ---------- Nav Logout ---------- */
-.nav-logout {
-    color: #fca5a5 !important;
-}
-
-.nav-logout:hover {
-    background-color: #dc2626 !important;
-    color: #ffffff !important;
-}
-
 /* ---------- Misc ---------- */
 .text-muted { color: #9ca3af; font-size: 0.9rem; }
->>>>>>> origin/feature/admin-tracking

@@ -1,6 +1,6 @@
 """Routes for the Catalogue & Listing Module."""
 
-from flask import jsonify, redirect, render_template, request, session, url_for
+from flask import jsonify, render_template, request, session, url_for
 
 from app.listings import listings
 from app.listings.services import (
@@ -30,12 +30,6 @@ def _active_params(filters, **overrides):
     """Build clean query parameter dicts omitting empty values."""
     merged = {**filters, **overrides}
     return {k: v for k, v in merged.items() if v}
-
-
-@listings.route("/")
-def index():
-    """Entry route redirecting to the opportunity catalogue."""
-    return redirect(url_for("listings.catalogue"))
 
 
 @listings.route("/listings")
