@@ -23,10 +23,11 @@
                     <a href="{{ url_for('youth.profile') }}">Profile</a>
                     <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'provider' %}
-                    <a href="#">My Listings</a>
-                    <a href="#">Post New</a>
-                    <a href="#">Profile</a>
-                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+                    <a href="{{ url_for('provider.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('provider.listings') }}">My Listings</a>
+                    <a href="{{ url_for('provider.new_listing') }}">Post New</a>
+                    <a href="{{ url_for('provider.profile') }}">Profile</a>
+                    <a href="{{ url_for('provider.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'admin' %}
                     <a href="#">Manage Listings</a>
                     <a href="#">Manage Users</a>
@@ -35,6 +36,8 @@
                 {% else %}
                     <a href="{{ url_for('auth.login') }}">Login</a>
                     <a href="{{ url_for('auth.register') }}">Register</a>
+                    <a href="{{ url_for('provider.login') }}">Provider Login</a>
+                    <a href="{{ url_for('provider.register') }}">Provider Register</a>
                 {% endif %}
             </nav>
         </div>

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Provider Login &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card auth-card">
+        <h1 class="page-title">Provider Login</h1>
+        <p class="card-meta">
+            Sign in with your registered Firebase provider account to manage your organization profile and submitted opportunities.
+        </p>
+
+        <form method="POST" action="{{ url_for('provider.login') }}" id="provider-login-form">
+            <input type="hidden" id="id_token" name="id_token" value="">
+
+            <div class="form-group">
+                <label for="email">Email Address <span class="required-mark">*</span></label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ form_data.get('email', '') }}"
+                    placeholder="hr@organization.org"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password <span class="required-mark">*</span></label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <div id="firebase-login-error" class="alert alert-danger" style="display: none;"></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="login-submit-btn">Log In</button>
+            </div>
+        </form>
+
+        <p class="auth-footer">
+            New organization?
+            <a href="{{ url_for('provider.register') }}">Register as a Provider</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/provider.js') }}"></script>
+{% if firebase_web_config %}
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {{ firebase_web_config | tojson }};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("provider-login-form");
+    const errorBox = document.getElementById("firebase-login-error");
+    const submitBtn = document.getElementById("login-submit-btn");
+
+    if (form) {
+        form.addEventListener("submit", async (event) => {
+            const tokenField = document.getElementById("id_token");
+            if (tokenField.value) {
+                return;
+            }
+            event.preventDefault();
+            errorBox.style.display = "none";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Signing in...";
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            try {
+                const credential = await signInWithEmailAndPassword(auth, email, password);
+                const idToken = await credential.user.getIdToken();
+                tokenField.value = idToken;
+                form.submit();
+            } catch (err) {
+                errorBox.textContent = err.message || "Firebase sign-in failed.";
+                errorBox.style.display = "block";
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Log In";
+            }
+        });
+    }
+</script>
+{% endif %}
+{% endblock %}

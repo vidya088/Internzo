@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Organization Profile &mdash; Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Organization Profile &amp; Verification</h1>
+        <p class="card-meta">
+            Keep your organization details accurate so administrators can verify your provider record.
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('provider.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="two-col-layout">
+    <div class="card">
+        <h2 class="card-title">Organization Details</h2>
+        <form method="POST" action="{{ url_for('provider.profile') }}" id="organization-profile-form">
+            <div class="form-group">
+                <label for="organizationName">Organization Name <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="organizationName"
+                    name="organizationName"
+                    value="{{ form_data.get('organizationName', '') }}"
+                    placeholder="Official registered organization name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="contact">Official Contact (Email or Phone) <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="contact"
+                    name="contact"
+                    value="{{ form_data.get('contact', '') }}"
+                    placeholder="e.g., hr@organization.org or +91-9876543210"
+                    required
+                >
+                <small class="form-help">Used by administrators to verify your organization identity.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="location">Organization Location <span class="required-mark">*</span></label>
+                <input
+                    type="text"
+                    id="location"
+                    name="location"
+                    value="{{ form_data.get('location', '') }}"
+                    placeholder="e.g., Bengaluru, Karnataka"
+                    required
+                >
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Organization Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card verification-box">
+        <div class="verification-header">
+            <h2 class="card-title" style="margin-bottom: 0;">Verification Information</h2>
+            {% set v_status = profile.verificationStatus if profile else 'pending' %}
+            <span class="badge badge-{{ v_status }}">{{ v_status }}</span>
+        </div>
+
+        <p class="card-meta" style="margin-top: 0.75rem;">
+            <strong>Firebase Auth Identity:</strong>
+            {% if provider_email %}{{ provider_email }}{% endif %}
+            <br>
+            <small>Provider ID: <code>{{ provider_uid }}</code></small>
+        </p>
+
+        {% if profile %}
+            {% if v_status == 'verified' %}
+                <div class="alert alert-success">
+                    Your organization is <strong>verified</strong> by an administrator.
+                </div>
+            {% elif v_status == 'rejected' %}
+                <div class="alert alert-danger">
+                    Verification was <strong>rejected</strong>. Update your organization details and save to submit for re-verification.
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    Verification status is <strong>pending</strong>. An administrator reviews your organization name, contact, and location.
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                Complete and save your organization profile to initialize your verification record as <strong>pending</strong>.
+            </div>
+        {% endif %}
+
+        <h3 class="section-subtitle">Verification Checklist</h3>
+        <ul class="checklist">
+            <li>Registered legal or recognized organization name</li>
+            <li>Active official contact email or phone number</li>
+            <li>Clear city/region location where your organization operates</li>
+        </ul>
+        <p class="form-help" style="margin-top: 0.75rem;">
+            Note: Only platform administrators can mark an organization as <strong>verified</strong>.
+        </p>
+    </div>
+</div>
+{% endblock %}
