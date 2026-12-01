@@ -17,6 +17,7 @@
 
             <nav class="nav-links">
                 {% if role == 'youth' %}
+<<<<<<< HEAD
                     <a href="{{ url_for('youth.dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('youth.discover') }}">Browse Listings</a>
                     <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
@@ -42,6 +43,22 @@
                     <a href="{{ url_for('provider.register') }}">Provider Register</a>
                     <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
                     <a href="#">Login</a>
+=======
+                    <a href="{{ url_for('youth.saved_listings') }}">Saved</a>
+                    <a href="{{ url_for('youth.applications') }}">My Applications</a>
+                    <a href="{{ url_for('youth.deadlines') }}">⏰ Deadlines</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+                {% elif role == 'provider' %}
+                    <a href="#">My Listings</a>
+                    <a href="#">Post New</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+                {% elif role == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('admin.listing_review', status='pending') }}">Review Listings</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+>>>>>>> origin/feature/admin-tracking
                     <a href="#">Register</a>
                 {% endif %}
             </nav>

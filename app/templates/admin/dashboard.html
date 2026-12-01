@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard – Youth Skill & Internship Finder{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Admin Dashboard</h1>
+<p class="page-subtitle">Overview of all listings by status.</p>
+
+<!-- Status Summary Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-pending">
+        <span class="stat-number">{{ counts.pending }}</span>
+        <span class="stat-label">Pending Review</span>
+    </div>
+    <div class="stat-card stat-approved">
+        <span class="stat-number">{{ counts.approved }}</span>
+        <span class="stat-label">Approved</span>
+    </div>
+    <div class="stat-card stat-rejected">
+        <span class="stat-number">{{ counts.rejected }}</span>
+        <span class="stat-label">Rejected</span>
+    </div>
+    <div class="stat-card stat-removed">
+        <span class="stat-number">{{ counts.removed }}</span>
+        <span class="stat-label">Removed</span>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section-header">
+    <h2>Quick Actions</h2>
+</div>
+<div class="action-row">
+    <a href="{{ url_for('admin.listing_review', status='pending') }}" class="btn btn-primary">Review Pending</a>
+    <a href="{{ url_for('admin.listing_review', status='approved') }}" class="btn btn-secondary">View Approved</a>
+    <a href="{{ url_for('admin.listing_review', status='rejected') }}" class="btn btn-secondary">View Rejected</a>
+    <a href="{{ url_for('admin.listing_review', status='removed') }}" class="btn btn-secondary">View Removed</a>
+</div>
+
+<!-- Pending Listings Preview -->
+{% if pending_listings %}
+<div class="section-header">
+    <h2>Pending Listings <span class="badge badge-pending">{{ pending_listings|length }}</span></h2>
+</div>
+
+{% for listing in pending_listings %}
+<div class="card">
+    <div class="card-title">{{ listing.title }}</div>
+    <div class="card-meta">
+        Type: {{ (listing.type or 'N/A') | capitalize }} &nbsp;|&nbsp;
+        Location: {{ listing.location or 'N/A' }} &nbsp;|&nbsp;
+        Deadline: {{ listing.deadline_str }}
+    </div>
+    <p class="card-desc">{{ (listing.description or '')[:160] }}{% if (listing.description or '')|length > 160 %}…{% endif %}</p>
+    <div class="card-actions">
+        <a href="{{ url_for('admin.listing_detail', listing_id=listing.id) }}" class="btn btn-secondary">View Details</a>
+        <form method="POST" action="{{ url_for('admin.approve_listing', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-primary">Approve</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.reject_listing', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+    <p>✅ No pending listings. Everything is reviewed.</p>
+</div>
+{% endif %}
+{% endblock %}

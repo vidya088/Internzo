@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Listing Review – Admin{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Listing Review</h1>
+
+<!-- Status Filter Tabs -->
+<div class="tab-bar">
+    <a href="{{ url_for('admin.listing_review', status='pending') }}"
+       class="tab {% if status_filter == 'pending' %}tab-active{% endif %}">Pending</a>
+    <a href="{{ url_for('admin.listing_review', status='approved') }}"
+       class="tab {% if status_filter == 'approved' %}tab-active{% endif %}">Approved</a>
+    <a href="{{ url_for('admin.listing_review', status='rejected') }}"
+       class="tab {% if status_filter == 'rejected' %}tab-active{% endif %}">Rejected</a>
+    <a href="{{ url_for('admin.listing_review', status='removed') }}"
+       class="tab {% if status_filter == 'removed' %}tab-active{% endif %}">Removed</a>
+</div>
+
+{% if listings %}
+{% for listing in listings %}
+<div class="card">
+    <div class="card-header-row">
+        <span class="card-title">{{ listing.title }}</span>
+        <span class="badge badge-{{ listing.status }}">{{ listing.status }}</span>
+    </div>
+
+    <div class="card-meta">
+        Type: <strong>{{ (listing.type or 'N/A') | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location or 'N/A' }}</strong> &nbsp;|&nbsp;
+        Deadline: <strong>{{ listing.deadline_str }}</strong>
+    </div>
+
+    <!-- Provider Info -->
+    {% if listing.provider %}
+    <div class="provider-info">
+        <strong>Provider:</strong> {{ listing.provider.organizationName }}
+        &nbsp;|&nbsp; Contact: {{ listing.provider.contact }}
+        &nbsp;|&nbsp;
+        Verification:
+        <span class="badge badge-{{ listing.provider.verificationStatus }}">
+            {{ listing.provider.verificationStatus }}
+        </span>
+    </div>
+    {% endif %}
+
+    <p class="card-desc">{{ (listing.description or '')[:200] }}{% if (listing.description or '')|length > 200 %}…{% endif %}</p>
+
+    <div class="card-actions">
+        <a href="{{ url_for('admin.listing_detail', listing_id=listing.id) }}" class="btn btn-secondary">Full Details</a>
+
+        {% if listing.status == 'pending' %}
+        <form method="POST" action="{{ url_for('admin.approve_listing', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-primary">Approve</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.reject_listing', listing_id=listing.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+        {% endif %}
+
+        {% if listing.status in ['pending', 'approved'] %}
+        <form method="POST" action="{{ url_for('admin.remove_listing', listing_id=listing.id) }}" style="display:inline"
+              onsubmit="return confirm('Remove this listing?');">
+            <button type="submit" class="btn btn-danger">Remove</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+    <p>No listings found with status <strong>{{ status_filter }}</strong>.</p>
+</div>
+{% endif %}
+{% endblock %}

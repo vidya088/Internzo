@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<h1 class="page-title">My Applications</h1>
+<p class="page-subtitle">Track the status of all your submitted applications and upcoming deadlines.</p>
+
+{% if applications %}
+{% set urgent_apps = [] %}
+{% for item in applications %}
+    {% if item.listing and item.listing.deadline_soon %}
+        {% set _ = urgent_apps.append(item) %}
+    {% endif %}
+{% endfor %}
+
+{% if urgent_apps %}
+<div class="alert alert-warning">
+    ⏰ <strong>Deadline Reminder:</strong>
+    {{ urgent_apps|length }} of your tracked opportunit{{ 'y has' if urgent_apps|length == 1 else 'ies have' }}
+    a deadline closing within the next 7 days.
+    <a href="{{ url_for('youth.deadlines') }}">View all upcoming deadlines →</a>
+</div>
+{% endif %}
+
+{% for item in applications %}
+{% set app = item.application %}
+{% set listing = item.listing %}
+
+<div class="card {% if listing and listing.deadline_soon %}card-urgent{% endif %}">
+    <div class="card-header-row">
+        <span class="card-title">{{ listing.title if listing.title else 'Listing Unavailable' }}</span>
+        <div>
+            {% if listing and listing.deadline_soon %}
+                <span class="badge badge-urgent">⚠ Closes {{ listing.deadline_str }}</span>
+            {% endif %}
+            <span class="badge badge-{{ app.status }}">{{ (app.status or 'pending') | capitalize }}</span>
+        </div>
+    </div>
+
+    {% if listing %}
+    <div class="card-meta">
+        Type: <strong>{{ (listing.type or 'N/A') | capitalize }}</strong> &nbsp;|&nbsp;
+        Location: <strong>{{ listing.location or 'N/A' }}</strong> &nbsp;|&nbsp;
+        Duration: <strong>{{ listing.duration or 'N/A' }}</strong> &nbsp;|&nbsp;
+        Deadline: <strong>{{ listing.deadline_str }}</strong>
+    </div>
+    {% endif %}
+
+    <div class="application-meta">
+        <span>📅 Applied on: <strong>{{ app.appliedOn_str }}</strong></span>
+    </div>
+
+    <!-- Application Status Bar -->
+    <div class="status-tracker">
+        <div class="status-step {% if app.status in ['pending', 'reviewed', 'accepted', 'rejected'] %}step-done{% endif %}">
+            Submitted
+        </div>
+        <div class="status-step {% if app.status in ['reviewed', 'accepted', 'rejected'] %}step-done{% endif %}">
+            Under Review
+        </div>
+        <div class="status-step {% if app.status == 'accepted' %}step-done step-success{% elif app.status == 'rejected' %}step-done step-fail{% endif %}">
+            Decision
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state">
+    <p>You haven't applied for any opportunities yet.</p>
+    <a href="{{ url_for('youth.saved_listings') }}" class="btn btn-primary" style="margin-top:1rem">Browse Saved</a>
+</div>
+{% endif %}
+{% endblock %}
