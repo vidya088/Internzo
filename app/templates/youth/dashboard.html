@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Youth Dashboard | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-title">Welcome, {{ profile.name or 'Youth Explorer' }}</h1>
+        <p class="card-meta">
+            Role: <span class="badge badge-approved">{{ profile.role }}</span>
+            {% if profile.education %}
+                &middot; {{ profile.education }}
+            {% endif %}
+            {% if profile.preferredLocation %}
+                &middot; Preferred Location: {{ profile.preferredLocation }}
+            {% endif %}
+        </p>
+    </div>
+    <div class="action-row">
+        <a href="{{ url_for('youth.discover') }}" class="btn btn-primary">Explore All Opportunities</a>
+        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-secondary">Edit Profile</a>
+    </div>
+</section>
+
+{% if completeness.percent < 100 %}
+<section class="card completeness-card">
+    <div class="completeness-header">
+        <div>
+            <h2 class="card-title" style="margin-bottom: 0.25rem;">
+                Profile Completeness: {{ completeness.percent }}%
+            </h2>
+            <p class="muted-text" style="margin-bottom: 0;">
+                Add {{ completeness.missing | join(', ') }} to get sharper internship &amp; skill recommendations.
+            </p>
+        </div>
+        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-primary">Complete Profile</a>
+    </div>
+    <div class="progress-track" aria-label="Profile completeness">
+        <div class="progress-fill" style="width: {{ completeness.percent }}%;"></div>
+    </div>
+</section>
+{% endif %}
+
+<section class="stats-grid">
+    <div class="card stat-card">
+        <div class="stat-value">{{ stats.total_approved }}</div>
+        <div class="stat-label">Approved Opportunities</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-value">{{ stats.matched_count }}</div>
+        <div class="stat-label">Profile Matches</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-value">{{ stats.skills_count }}</div>
+        <div class="stat-label">Your Skills</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-value">{{ stats.interests_count }}</div>
+        <div class="stat-label">Your Interests</div>
+    </div>
+</section>
+
+<section class="card profile-snapshot-card">
+    <div class="section-header-inline">
+        <h2 class="card-title" style="margin-bottom: 0;">Your Profile Snapshot</h2>
+        <a href="{{ url_for('youth.profile') }}">View Full Profile &rarr;</a>
+    </div>
+    <div class="snapshot-grid">
+        <div>
+            <strong class="snapshot-label">Skills</strong>
+            <div class="tag-list">
+                {% if profile.skills %}
+                    {% for skill in profile.skills %}
+                        <span class="tag-pill">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="muted-text">No skills added yet</span>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <strong class="snapshot-label">Interests</strong>
+            <div class="tag-list">
+                {% if profile.interests %}
+                    {% for interest in profile.interests %}
+                        <span class="tag-pill tag-pill-interest">{{ interest }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="muted-text">No interests added yet</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="recommendations-section">
+    <div class="section-header-inline" style="margin-bottom: 1rem;">
+        <div>
+            <h2 class="section-title">Recommended Opportunities for You</h2>
+            <p class="card-meta" style="margin-bottom: 0;">
+                Ranked from approved listings using your skills, interests, education, and preferred location.
+            </p>
+        </div>
+        <a href="{{ url_for('youth.discover') }}" class="btn btn-secondary">View All Approved Listings</a>
+    </div>
+
+    {% if recommendations %}
+        <div class="opportunity-grid">
+            {% for item in recommendations %}
+                {% set listing = item.listing %}
+                <article class="card opportunity-card">
+                    <div class="opportunity-top">
+                        <span class="badge {% if listing.type == 'internship' %}badge-type-internship{% else %}badge-type-skill{% endif %}">
+                            {{ listing.type | replace('-', ' ') | title if listing.type else 'Opportunity' }}
+                        </span>
+                        <span class="match-score {% if item.score >= 60 %}score-high{% elif item.score >= 30 %}score-medium{% else %}score-low{% endif %}">
+                            {{ item.score }}% Match
+                        </span>
+                    </div>
+
+                    <h3 class="card-title">{{ listing.title or 'Untitled Opportunity' }}</h3>
+                    <p class="card-meta">
+                        📍 {{ listing.location or 'Location not specified' }}
+                        {% if listing.duration %} &middot; ⏱ {{ listing.duration }}{% endif %}
+                        {% if listing.formatted_deadline %} &middot; 📅 {{ listing.formatted_deadline }}{% endif %}
+                    </p>
+
+                    <p class="opportunity-desc">
+                        {{ (listing.description or '')[:140] }}{% if (listing.description or '')|length > 140 %}...{% endif %}
+                    </p>
+
+                    {% if listing.skills %}
+                        <div class="tag-list" style="margin-bottom: 0.75rem;">
+                            {% for skill in listing.skills[:5] %}
+                                <span class="tag-pill {% if skill in item.matched_skills %}tag-pill-matched{% endif %}">
+                                    {{ skill }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if item.reasons %}
+                        <ul class="match-reasons">
+                            {% for reason in item.reasons %}
+                                <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted-text small-note">Approved opportunity &mdash; update your profile to score fit.</p>
+                    {% endif %}
+
+                    <div class="opportunity-actions">
+                        <a href="{{ url_for('youth.listing_detail', listing_id=listing.id) }}" class="btn btn-primary">
+                            View Details
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card empty-state">
+            <h3 class="card-title">No Approved Opportunities Available Yet</h3>
+            <p class="muted-text">
+                Once providers post opportunities and admins approve them, your personalized recommendations will appear here.
+            </p>
+            <a href="{{ url_for('youth.profile') }}" class="btn btn-secondary">Review Your Profile</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

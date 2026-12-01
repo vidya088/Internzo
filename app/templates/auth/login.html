@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <section class="card auth-card">
+        <h1 class="page-title">Sign In</h1>
+        <p class="card-meta">Access your Youth Dashboard, profile, and personalized recommendations.</p>
+
+        <div id="client-auth-error" class="alert alert-danger" style="display: none;"></div>
+
+        <form id="login-form" method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ email or '' }}"
+                    placeholder="you@example.com"
+                    required
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">
+                Sign In with Firebase
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account yet?
+            <a href="{{ url_for('auth.register') }}">Register as a Youth</a>
+        </p>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if firebase_web_config %}
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function () {
+    const firebaseConfig = {{ firebase_web_config | tojson }};
+    if (!firebaseConfig || !window.firebase) return;
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
+    const form = document.getElementById("login-form");
+    const errBox = document.getElementById("client-auth-error");
+    const submitBtn = document.getElementById("login-submit-btn");
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        errBox.style.display = "none";
+        errBox.textContent = "";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in...";
+
+        try {
+            const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+            const idToken = await cred.user.getIdToken();
+
+            const response = await fetch("{{ url_for('auth.login') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ idToken: idToken, email: email })
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || "Sign in failed.");
+            }
+            window.location.href = result.redirect || "{{ url_for('youth.dashboard') }}";
+        } catch (err) {
+            errBox.textContent = err.message || "Unable to sign in. Please check your credentials.";
+            errBox.style.display = "block";
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign In with Firebase";
+        }
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

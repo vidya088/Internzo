@@ -16,21 +16,25 @@
 
             <nav class="nav-links">
                 {% if role == 'youth' %}
-                    <a href="#">Browse Listings</a>
+                    <a href="{{ url_for('youth.dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('youth.discover') }}">Browse Listings</a>
                     <a href="#">Saved</a>
                     <a href="#">My Applications</a>
-                    <a href="#">Profile</a>
+                    <a href="{{ url_for('youth.profile') }}">Profile</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'provider' %}
                     <a href="#">My Listings</a>
                     <a href="#">Post New</a>
                     <a href="#">Profile</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'admin' %}
                     <a href="#">Manage Listings</a>
                     <a href="#">Manage Users</a>
                     <a href="#">Manage Providers</a>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% else %}
-                    <a href="#">Login</a>
-                    <a href="#">Register</a>
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.register') }}">Register</a>
                 {% endif %}
             </nav>
         </div>

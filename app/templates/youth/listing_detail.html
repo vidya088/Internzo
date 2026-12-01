@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title or 'Opportunity Details' }} | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-bar">
+    <a href="{{ url_for('youth.discover') }}">&larr; Back to Discovery</a>
+</div>
+
+<section class="card">
+    <div class="opportunity-top" style="margin-bottom: 0.75rem;">
+        <div class="action-row">
+            <span class="badge {% if listing.type == 'internship' %}badge-type-internship{% else %}badge-type-skill{% endif %}">
+                {{ listing.type | replace('-', ' ') | title if listing.type else 'Opportunity' }}
+            </span>
+            <span class="badge badge-approved">{{ listing.status }}</span>
+        </div>
+        <span class="match-score {% if match.score >= 60 %}score-high{% elif match.score >= 30 %}score-medium{% else %}score-low{% endif %}">
+            {{ match.score }}% Profile Match
+        </span>
+    </div>
+
+    <h1 class="page-title">{{ listing.title or 'Untitled Opportunity' }}</h1>
+    <p class="card-meta">
+        📍 {{ listing.location or 'Not specified' }}
+        {% if listing.duration %} &middot; ⏱ Duration: {{ listing.duration }}{% endif %}
+        {% if listing.formatted_deadline %} &middot; 📅 Deadline: {{ listing.formatted_deadline }}{% endif %}
+    </p>
+
+    <div class="detail-section">
+        <h2 class="section-subtitle">Description</h2>
+        <p>{{ listing.description or 'No description provided.' }}</p>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-box">
+            <h2 class="section-subtitle">Eligibility</h2>
+            <p>{{ listing.eligibility or 'Open / Not specified' }}</p>
+        </div>
+        <div class="detail-box">
+            <h2 class="section-subtitle">Why It Matches Your Profile</h2>
+            {% if match.reasons %}
+                <ul class="match-reasons">
+                    {% for reason in match.reasons %}
+                        <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted-text">No direct rule-based match yet. Update your skills or interests to see fit.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-grid" style="margin-top: 1rem;">
+        <div class="detail-box">
+            <h2 class="section-subtitle">Required Skills You Have</h2>
+            {% if match.matched_skills %}
+                <div class="tag-list">
+                    {% for skill in match.matched_skills %}
+                        <span class="tag-pill tag-pill-matched">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted-text">No overlapping skills found yet.</p>
+            {% endif %}
+        </div>
+        <div class="detail-box">
+            <h2 class="section-subtitle">Skills to Develop</h2>
+            {% if match.missing_skills %}
+                <div class="tag-list">
+                    {% for skill in match.missing_skills %}
+                        <span class="tag-pill">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted-text">You match all listed skills for this opportunity.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="action-row" style="margin-top: 1.5rem;">
+        <a href="{{ url_for('youth.discover') }}" class="btn btn-secondary">Browse More Opportunities</a>
+        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-primary">Update My Skills</a>
+    </div>
+</section>
+{% endblock %}
