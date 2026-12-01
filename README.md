@@ -88,9 +88,14 @@ Tracks applications submitted by youth users.
 Youth-Skill-Internship-Finder/
 ├── app/
 │   ├── static/
-│   │   ├── css/           # Stylesheets
-│   │   └── js/            # JavaScript files
-│   ├── templates/         # Jinja2 HTML templates
+│   │   ├── css/
+│   │   │   └── style.css  # Shared stylesheet
+│   │   └── js/
+│   │       ├── firebase_config.js # Firebase Web SDK config
+│   │       └── main.js    # Shared client-side JS
+│   ├── templates/
+│   │   ├── base.html      # Shared layout & role navigation
+│   │   └── index.html     # Base landing page
 │   ├── __init__.py        # Flask app factory
 │   └── firebase_config.py # Firebase Admin SDK initialization
 ├── .gitignore

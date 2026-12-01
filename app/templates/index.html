@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">Youth Skill Development &amp; Internship Finder</h1>
+    <p class="card-meta">Base Application Setup &mdash; Flask, Firebase Authentication &amp; Cloud Firestore</p>
+    <p>
+        This is the base skeleton for the application. Shared navigation, styling,
+        role layouts (<code>youth</code>, <code>provider</code>, <code>admin</code>),
+        and Firebase connections are configured and ready for module development.
+    </p>
+</div>
+
+<div class="card">
+    <h2 class="card-title">System Status</h2>
+    <p>
+        <strong>Firebase Web SDK:</strong>
+        <span id="firebase-web-status" class="badge badge-pending">Initializing...</span>
+    </p>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Preview Role Navigation</h2>
+    <p class="card-meta">Switch the header navigation preview across roles:</p>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Guest</a>
+        <a href="{{ url_for('index', role='youth') }}" class="btn btn-primary">Youth</a>
+        <a href="{{ url_for('index', role='provider') }}" class="btn btn-primary">Provider</a>
+        <a href="{{ url_for('index', role='admin') }}" class="btn btn-primary">Admin</a>
+    </div>
+</div>
+{% endblock %}
