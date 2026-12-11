@@ -1,0 +1,39 @@
+<aside class="workspace-sidebar" aria-label="Workspace navigation">
+    {% if role == 'youth' %}
+        <span class="sidebar-label">Your workspace</span>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('youth.dashboard') }}"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+            <a href="{{ url_for('youth.discover') }}"><i data-lucide="compass"></i><span>Discover</span></a>
+            <a href="{{ url_for('skills.index') }}"><i data-lucide="book-open"></i><span>Free learning</span></a>
+            <a href="{{ url_for('youth.saved_listings') }}"><i data-lucide="bookmark"></i><span>Saved</span></a>
+            <a href="{{ url_for('youth.applications') }}"><i data-lucide="send"></i><span>Applications</span></a>
+            <a href="{{ url_for('youth.deadlines') }}"><i data-lucide="calendar-clock"></i><span>Deadlines</span></a>
+            <a href="{{ url_for('youth.profile') }}"><i data-lucide="user-round"></i><span>My profile</span></a>
+        </nav>
+        <a class="sidebar-logout" href="{{ url_for('auth.logout') }}"><i data-lucide="log-out"></i><span>Sign out</span></a>
+    {% elif role == 'provider' %}
+        <span class="sidebar-label">Organization</span>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('provider.dashboard') }}"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+            <a href="{{ url_for('provider.listings') }}"><i data-lucide="layers-3"></i><span>Opportunities</span></a>
+            <a href="{{ url_for('provider.applicants') }}"><i data-lucide="users-round"></i><span>Applicants</span></a>
+            <a href="{{ url_for('provider.new_listing') }}"><i data-lucide="plus-circle"></i><span>Post opportunity</span></a>
+            <a href="{{ url_for('provider.profile') }}"><i data-lucide="building-2"></i><span>Organization profile</span></a>
+        </nav>
+        <a class="sidebar-logout" href="{{ url_for('provider.logout') }}"><i data-lucide="log-out"></i><span>Sign out</span></a>
+    {% elif role == 'admin' %}
+        <span class="sidebar-label">Platform control</span>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin.dashboard') }}"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+            <a href="{{ url_for('admin.listing_review', status='pending') }}"><i data-lucide="clipboard-check"></i><span>Listing review</span></a>
+            <a href="{{ url_for('admin.providers') }}"><i data-lucide="building-2"></i><span>Providers</span></a>
+            <a href="{{ url_for('admin.users') }}"><i data-lucide="users-round"></i><span>User directory</span></a>
+            <a href="{{ url_for('admin.applications') }}"><i data-lucide="send"></i><span>Applications</span></a>
+        </nav>
+        <a class="sidebar-logout" href="{{ url_for('auth.logout') }}"><i data-lucide="log-out"></i><span>Sign out</span></a>
+    {% endif %}
+    <div class="sidebar-footnote">
+        <span class="sidebar-status-dot"></span>
+        <span>Internzo workspace</span>
+    </div>
+</aside>

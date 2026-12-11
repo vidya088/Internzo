@@ -196,6 +196,18 @@ class ListingsModuleTestCase(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
 
+    def test_homepage_featured_listings_exclude_expired_opportunities(self):
+        featured = [
+            {"title": "Expired Opportunity", "is_expired": True},
+            {"title": "Active Opportunity", "is_expired": False},
+        ]
+        with patch("app.auth.routes.get_approved_listings", return_value=(featured, None)):
+            response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Active Opportunity", response.data)
+        self.assertNotIn(b"Expired Opportunity", response.data)
+
     def test_catalogue_shows_only_approved_listings(self):
         with patch("app.listings.services.get_db", return_value=self.fake_db):
             response = self.client.get("/listings")

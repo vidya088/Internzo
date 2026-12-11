@@ -65,11 +65,13 @@ def create_app():
     from app.youth import youth as youth_blueprint
     from app.listings import listings as listings_blueprint
     from app.admin import admin as admin_blueprint
+    from app.skills import skills as skills_blueprint
 
     app.register_blueprint(auth_blueprint)
     app.register_blueprint(provider_blueprint)
     app.register_blueprint(youth_blueprint)
     app.register_blueprint(listings_blueprint)
     app.register_blueprint(admin_blueprint)
+    app.register_blueprint(skills_blueprint)
 
     return app

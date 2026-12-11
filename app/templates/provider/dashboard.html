@@ -3,8 +3,9 @@
 {% block title %}Provider Dashboard &mdash; Youth Skill &amp; Internship Finder{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header dashboard-hero">
     <div>
+        <span class="eyebrow-label">Provider workspace</span>
         <h1 class="page-title">
             {{ profile.organizationName if profile else 'Provider Dashboard' }}
         </h1>
@@ -15,6 +16,7 @@
     <div class="page-actions">
         <a href="{{ url_for('provider.new_listing') }}" class="btn btn-primary">+ Post New Opportunity</a>
         <a href="{{ url_for('provider.profile') }}" class="btn btn-secondary">Organization Profile</a>
+        <a href="{{ url_for('provider.applicants') }}" class="btn btn-secondary">View Applicants</a>
     </div>
 </div>
 

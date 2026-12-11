@@ -2,8 +2,13 @@
 {% block title %}Upcoming Deadlines{% endblock %}
 
 {% block content %}
-<h1 class="page-title">⏰ Upcoming Deadlines</h1>
-<p class="page-subtitle">Approved opportunities closing within the next 7 days.</p>
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Stay on track</span>
+        <h1 class="page-title">Upcoming Deadlines</h1>
+        <p class="page-subtitle">Approved opportunities closing within the next 7 days.</p>
+    </div>
+</section>
 
 {% if upcoming %}
 <div class="alert alert-warning">
@@ -15,7 +20,7 @@
 <div class="card card-urgent">
     <div class="card-header-row">
         <span class="card-title">{{ listing.title }}</span>
-        <span class="badge badge-urgent">⚠ Closes {{ listing.deadline_str }}</span>
+        <span class="badge badge-urgent"><i data-lucide="triangle-alert" aria-hidden="true"></i> Closes {{ listing.deadline_str }}</span>
     </div>
 
     <div class="card-meta">
@@ -29,7 +34,7 @@
     <div class="card-actions">
         <!-- Save -->
         <form method="POST" action="{{ url_for('youth.save_listing', listing_id=listing.id) }}" style="display:inline">
-            <button type="submit" class="btn btn-secondary">🔖 Save</button>
+            <button type="submit" class="btn btn-secondary"><i data-lucide="bookmark" aria-hidden="true"></i> Save</button>
         </form>
         <!-- Apply -->
         <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" style="display:inline">
@@ -41,7 +46,7 @@
 
 {% else %}
 <div class="empty-state">
-    <p>✅ No opportunities closing within the next 7 days.</p>
+    <p>No opportunities closing within the next 7 days.</p>
 </div>
 {% endif %}
 {% endblock %}

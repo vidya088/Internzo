@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Application Tracking | Internzo{% endblock %}
+
+{% block content %}
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Platform activity</span>
+        <h1 class="page-title">Application Tracking</h1>
+        <p class="card-meta">Applications connected to existing youth profiles and opportunity listings.</p>
+    </div>
+    <span class="badge badge-pending">{{ application_count }} application{% if application_count != 1 %}s{% endif %}</span>
+</section>
+
+{% if applications %}
+    <div class="table-wrap card">
+        <table>
+            <thead>
+                <tr><th>Applicant</th><th>Opportunity</th><th>Status</th><th>Applied</th></tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                    <tr>
+                        <td>
+                            <strong>{{ application.applicant_name }}</strong>
+                            {% if application.applicant_email %}<br><span class="muted-text">{{ application.applicant_email }}</span>{% endif %}
+                        </td>
+                        <td>{{ application.listing_title }}</td>
+                        <td><span class="badge badge-{{ application.status }}">{{ application.status }}</span></td>
+                        <td>{{ application.applied_on }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <section class="card empty-state">
+        <h2 class="card-title">No applications submitted</h2>
+        <p class="muted-text">Application records will appear here once youth apply to approved opportunities.</p>
+    </section>
+{% endif %}
+{% endblock %}

@@ -204,6 +204,14 @@
             <a href="{{ url_for('listings.detail', listing_id=item.id) }}" class="btn btn-primary">
                 View Details
             </a>
+            {% if role == 'youth' and not item.is_expired %}
+                <form method="POST" action="{{ url_for('youth.save_listing', listing_id=item.id) }}" class="inline-form">
+                    <button type="submit" class="btn btn-secondary">Save</button>
+                </form>
+                <form method="POST" action="{{ url_for('youth.apply', listing_id=item.id) }}" class="inline-form">
+                    <button type="submit" class="btn btn-secondary">Apply</button>
+                </form>
+            {% endif %}
         </div>
     </article>
     {% endfor %}

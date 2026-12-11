@@ -3,17 +3,20 @@
 **Course Code:** 1BCP308
 
 ## Overview
-A web application that connects youth with skill development programs and internship opportunities. Youth can discover, save, and apply for listings; providers can post and manage opportunities; admins oversee and approve content.
+A web application that connects youth with skill development programs and internship opportunities. Youth can discover, save, apply, and track opportunities; providers can post listings and review applicants; admins oversee listing approval and provider verification, review platform profiles, and track applications. The Skills hub curates free courses and certifications across popular topics, with course matches personalized to a learner's profile.
+
+The interface uses a responsive charcoal-and-gold design system. The landing page includes a Three.js hero with a static fallback; dashboards use lighter GSAP reveal/count-up motion and Lucide icons.
 
 ---
 
 ## Tech Stack
 | Layer | Technology |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
 | Backend | Python (Flask) |
 | Authentication | Firebase Authentication |
 | Database | Cloud Firestore |
+| 3D and motion | Three.js, GSAP, Lucide Icons (CDN) |
 | Version Control | GitHub |
 
 ---
@@ -21,9 +24,9 @@ A web application that connects youth with skill development programs and intern
 ## Roles
 | Role | Description |
 |---|---|
-| `youth` | Browse, save, and apply for listings |
-| `provider` | Post and manage skill/internship listings |
-| `admin` | Approve/reject listings and manage users |
+| `youth` | Profile-based opportunity matches, free courses, saved listings, applications, and deadline tracking |
+| `provider` | Organization profile, opportunity management, and applicant tracking for owned listings |
+| `admin` | Listing moderation, provider verification, searchable youth directory with Firebase Auth enable/disable, and application tracking |
 
 ---
 
@@ -89,15 +92,27 @@ Youth-Skill-Internship-Finder/
 ├── app/
 │   ├── static/
 │   │   ├── css/
-│   │   │   └── style.css  # Shared stylesheet
+│   │   │   ├── style.css  # Shared charcoal-and-gold design system
+│   │   │   └── skills.css
 │   │   └── js/
 │   │       ├── firebase_config.js # Firebase Web SDK config
-│   │       └── main.js    # Shared client-side JS
+│   │       ├── main.js    # Shared client-side interactions
+│   │       ├── animations.js
+│   │       └── hero-scene.js
 │   ├── templates/
 │   │   ├── base.html      # Shared layout & role navigation
-│   │   └── index.html     # Base landing page
+│   │   ├── index.html     # Landing page
+│   │   ├── skills/        # Free learning catalogue
+│   │   ├── youth/
+│   │   ├── provider/
+│   │   └── admin/
 │   ├── __init__.py        # Flask app factory
 │   └── firebase_config.py # Firebase Admin SDK initialization
+├── tests/
+│   ├── test_youth_module.py
+│   ├── test_provider.py
+│   ├── test_listings.py
+│   └── test_admin.py
 ├── .gitignore
 ├── requirements.txt
 ├── README.md
@@ -121,3 +136,14 @@ Youth-Skill-Internship-Finder/
    ```bash
    python run.py
    ```
+
+Three.js, GSAP, and Lucide are loaded from CDNs; no additional Python or npm packages are required for the visual redesign. The 3D scene falls back to a CSS visual when WebGL or the Three.js CDN is unavailable.
+
+## Tests
+Run the module suites individually:
+```bash
+python -m unittest tests.test_youth_module
+python -m unittest tests.test_provider
+python -m unittest tests.test_listings
+python -m unittest tests.test_admin
+```

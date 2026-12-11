@@ -8,8 +8,13 @@
     {{ listing.title }}
 </div>
 
-<h1 class="page-title">{{ listing.title }}</h1>
-<span class="badge badge-{{ listing.status }}">{{ listing.status }}</span>
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Listing review</span>
+        <h1 class="page-title">{{ listing.title }}</h1>
+        <span class="badge badge-{{ listing.status }}">{{ listing.status }}</span>
+    </div>
+</section>
 
 <div class="detail-grid">
 
@@ -65,17 +70,17 @@
     <div class="card-actions">
         {% if listing.status == 'pending' %}
         <form method="POST" action="{{ url_for('admin.approve_listing', listing_id=listing.id) }}" style="display:inline">
-            <button type="submit" class="btn btn-primary">✔ Approve Listing</button>
+            <button type="submit" class="btn btn-primary"><i data-lucide="check" aria-hidden="true"></i> Approve Listing</button>
         </form>
         <form method="POST" action="{{ url_for('admin.reject_listing', listing_id=listing.id) }}" style="display:inline">
-            <button type="submit" class="btn btn-danger">✘ Reject Listing</button>
+            <button type="submit" class="btn btn-danger"><i data-lucide="x" aria-hidden="true"></i> Reject Listing</button>
         </form>
         {% endif %}
 
         {% if listing.status in ['pending', 'approved'] %}
         <form method="POST" action="{{ url_for('admin.remove_listing', listing_id=listing.id) }}" style="display:inline"
               onsubmit="return confirm('Are you sure you want to remove this listing?');">
-            <button type="submit" class="btn btn-danger">🗑 Remove Listing</button>
+            <button type="submit" class="btn btn-danger"><i data-lucide="trash-2" aria-hidden="true"></i> Remove Listing</button>
         </form>
         {% endif %}
 

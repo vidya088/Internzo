@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Home | Youth Skill &amp; Internship Finder{% endblock %}
+{% block title %}Internzo | Youth Skill &amp; Internship Finder{% endblock %}
+
+{% block body_class %}{% if not (role == 'provider' or (current_user_id and role == 'admin')) %}has-hero{% endif %}{% endblock %}
+{% block main_class %}{% if not (role == 'provider' or (current_user_id and role == 'admin')) %}main-fullbleed{% else %}container main-content{% endif %}{% endblock %}
 
 {% block content %}
 {% if role == 'provider' %}
@@ -22,47 +25,332 @@
     <h1 class="page-title" style="margin-top: 0.75rem;">Welcome, {{ current_user_name or 'User' }}</h1>
     <p class="muted-text">
         Your account is authenticated with the <strong>admin</strong> role.
-        The Admin module routes will connect here once merged by your team.
+        Review pending listings and oversee platform quality from your dashboard.
     </p>
     <div class="action-row">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary">Go to Admin Dashboard</a>
         <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary">Logout</a>
     </div>
 </section>
 {% else %}
-<section class="card hero-card">
-    <div class="hero-content">
-        <span class="badge badge-approved">1BCP308 &middot; Youth Profile &amp; Discovery</span>
-        <h1 class="hero-title">Discover Internships &amp; Skill Programs Tailored to You</h1>
-        <p class="hero-subtitle">
-            Build your youth profile with your education, skills, interests, and preferred location
-            to unlock personalized, rule-based recommendations from approved listings.
-        </p>
-        <div class="action-row">
-            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Create Youth Account</a>
-            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Sign In</a>
+
+<!-- HERO SECTION -->
+<section class="hero-cinematic" aria-label="Introduction">
+    <div class="hero-stars" aria-hidden="true"></div>
+    <div class="hero-scene hero-scene-fallback" id="hero-scene" aria-hidden="true"></div>
+
+    <div class="container hero-inner">
+        <div class="hero-copy">
+            <span class="eyebrow-label">Your next chapter starts here</span>
+            <h1 class="hero-title">Discover Your Potential. Build Your Future.</h1>
+            <p class="hero-subtitle">
+                Explore skill development opportunities, discover internships and connect your ambitions with real-world experiences.
+            </p>
+            <div class="hero-cta-row">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+                    Get started <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </a>
+                <a href="{{ url_for('listings.catalogue') }}" class="btn btn-secondary">Explore opportunities</a>
+            </div>
+            <a class="hero-scroll-cue" href="#platform-story">
+                <i data-lucide="move-down" aria-hidden="true"></i>
+                Scroll to explore
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="hero-facts" aria-label="Supported opportunity categories">
+            <div class="hero-fact-item">
+                <span class="hero-fact-label">01 · Career Launch</span>
+                <span class="hero-fact-value">Internships</span>
+            </div>
+            <div class="hero-fact-item">
+                <span class="hero-fact-label">02 · Guided Practice</span>
+                <span class="hero-fact-value">Apprenticeships</span>
+            </div>
+            <div class="hero-fact-item">
+                <span class="hero-fact-label">03 · Skill Building</span>
+                <span class="hero-fact-value">Workshops and courses</span>
+            </div>
         </div>
     </div>
 </section>
 
-<section class="grid-3">
-    <div class="card feature-card">
-        <h2 class="card-title">1. Build Your Profile</h2>
-        <p class="muted-text">
-            Store your education level, technical and soft skills, career interests, and preferred work location securely in Firestore.
-        </p>
-    </div>
-    <div class="card feature-card">
-        <h2 class="card-title">2. Smart Recommendations</h2>
-        <p class="muted-text">
-            Our transparent rule-based matching scores approved internships and skill programs based on your unique profile.
-        </p>
-    </div>
-    <div class="card feature-card">
-        <h2 class="card-title">3. Approved Listings Only</h2>
-        <p class="muted-text">
-            Browse verified opportunities with clear skill requirements, eligibility criteria, locations, and deadlines.
-        </p>
+<section class="story-section" id="platform-story" aria-label="Featured opportunities">
+    <div class="container">
+        <div class="story-header reveal-on-scroll">
+            <span class="eyebrow-label">A world of possibility</span>
+            <h2 class="story-heading">Find your next real-world experience.</h2>
+        </div>
+        {% if featured_listings %}
+            <div class="split-grid-3">
+                {% for listing in featured_listings %}
+                    <article class="card card-lift featured-opportunity-card reveal-on-scroll">
+                        <div class="listing-card-header">
+                            <span class="type-tag type-{{ listing.type_key }}">{{ listing.type_label }}</span>
+                            <i data-lucide="sparkles" aria-hidden="true"></i>
+                        </div>
+                        <h3 class="card-title">{{ listing.title }}</h3>
+                        <p class="muted-text">{{ (listing.description or '')[:150] }}{% if (listing.description or '')|length > 150 %}...{% endif %}</p>
+                        <p class="card-meta">
+                            {{ listing.location or 'Location flexible' }}
+                            {% if listing.duration %}&middot; {{ listing.duration }}{% endif %}
+                        </p>
+                        <a href="{{ url_for('listings.detail', listing_id=listing.id) }}" class="text-link">
+                            View opportunity <i data-lucide="arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% elif featured_listings_unavailable %}
+            <div class="card empty-state">
+                <p>Featured opportunities are temporarily unavailable. Browse the catalogue to see what’s open.</p>
+                <a href="{{ url_for('listings.catalogue') }}" class="btn btn-secondary">Browse listings</a>
+            </div>
+        {% else %}
+            <div class="card empty-state">
+                <p>New opportunities will appear here as soon as they are approved.</p>
+                <a href="{{ url_for('listings.catalogue') }}" class="btn btn-secondary">Browse listings</a>
+            </div>
+        {% endif %}
     </div>
 </section>
+
+<section class="story-section story-section-alt" aria-label="Core problem and purpose">
+    <div class="container">
+        <div class="platform-intro-grid reveal-on-scroll">
+            <div>
+                <span class="eyebrow-label">Why Internzo</span>
+                <h2 class="story-heading">Ambition deserves a clearer path.</h2>
+            </div>
+            <p class="platform-intro-copy">
+                Internzo brings trusted opportunities, skill-building resources and profile-based guidance into one focused space—so your next step feels possible, not overwhelming.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- 2. HOW IT WORKS -->
+<section class="story-section story-section-alt" aria-label="How Internzo works">
+    <div class="container">
+        <div class="story-header reveal-on-scroll">
+            <span class="eyebrow-label">How it works</span>
+            <h2 class="story-heading">Four calm steps from profile to application</h2>
+        </div>
+
+        <div class="how-grid">
+            <div class="step-list reveal-on-scroll" role="tablist" aria-label="Workflow steps">
+                <button type="button" class="step-item is-active" data-step="0">
+                    <span class="step-num">01</span>
+                    <span>
+                        <span class="step-title">Build your profile</span>
+                        <span class="step-desc">Add your education, skills, career interests, and preferred location.</span>
+                    </span>
+                </button>
+                <button type="button" class="step-item" data-step="1">
+                    <span class="step-num">02</span>
+                    <span>
+                        <span class="step-title">Discover listings</span>
+                        <span class="step-desc">Search and filter approved opportunities by type, skills, eligibility, and duration.</span>
+                    </span>
+                </button>
+                <button type="button" class="step-item" data-step="2">
+                    <span class="step-num">03</span>
+                    <span>
+                        <span class="step-title">Match with clarity</span>
+                        <span class="step-desc">See transparent rule-based fit scores highlighting overlapping and missing skills.</span>
+                    </span>
+                </button>
+                <button type="button" class="step-item" data-step="3">
+                    <span class="step-num">04</span>
+                    <span>
+                        <span class="step-title">Apply and track</span>
+                        <span class="step-desc">Follow deadlines and keep your next step organized from your youth dashboard.</span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="mock-stage reveal-on-scroll">
+                <article class="mock-card" aria-live="polite">
+                    <span class="eyebrow-label" id="mock-step-eyebrow">Step 01 · Profile</span>
+                    <h3 class="card-title" id="mock-step-title" style="margin-top: 0.65rem; font-size: 1.5rem;">
+                        Your skills &amp; location in one place
+                    </h3>
+                    <p class="muted-text" id="mock-step-body">
+                        Store your education, technical and soft skills, interests, and preferred work location securely in Firestore.
+                    </p>
+                    <div class="mock-card-meta" id="mock-step-tags">
+                        <span class="tag-pill">Python</span>
+                        <span class="tag-pill">Flask</span>
+                        <span class="tag-pill">SQL</span>
+                        <span class="tag-pill">Remote</span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. OPPORTUNITY TYPES -->
+<section class="story-section" aria-label="Opportunity types">
+    <div class="container">
+        <div class="story-header">
+            <span class="eyebrow-label">Opportunity types</span>
+            <h2 class="story-heading">Four structured paths to grow</h2>
+        </div>
+
+        <div class="types-grid">
+            <article class="type-card">
+                <div>
+                    <span class="eyebrow-label">01</span>
+                    <h3>Internships</h3>
+                    <p class="muted-text">Time-bound industry roles where students and graduates apply classroom skills on real teams.</p>
+                </div>
+                <a href="{{ url_for('listings.catalogue', type='internship') }}">Explore internships &rarr;</a>
+            </article>
+            <article class="type-card">
+                <div>
+                    <span class="eyebrow-label">02</span>
+                    <h3>Apprenticeships</h3>
+                    <p class="muted-text">Structured, mentor-led training programs combining practical work with guided progression.</p>
+                </div>
+                <a href="{{ url_for('listings.catalogue', type='apprenticeship') }}">Explore apprenticeships &rarr;</a>
+            </article>
+            <article class="type-card">
+                <div>
+                    <span class="eyebrow-label">03</span>
+                    <h3>Workshops</h3>
+                    <p class="muted-text">Focused short-format sessions built around hands-on tools, portfolios, and core fundamentals.</p>
+                </div>
+                <a href="{{ url_for('listings.catalogue', type='workshop') }}">Explore workshops &rarr;</a>
+            </article>
+            <article class="type-card">
+                <div>
+                    <span class="eyebrow-label">04</span>
+                    <h3>Courses</h3>
+                    <p class="muted-text">Skill-development courses that bridge gaps identified between your profile and target roles.</p>
+                </div>
+                <a href="{{ url_for('listings.catalogue', type='skill-development') }}">Explore courses &rarr;</a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 4. FOR PROVIDERS -->
+<section class="story-section story-section-alt" aria-label="For providers">
+    <div class="container">
+        <div class="story-header">
+            <span class="eyebrow-label">For providers</span>
+            <h2 class="story-heading">Publish verified opportunities to motivated youth</h2>
+        </div>
+
+        <div class="split-grid-3">
+            <article class="card card-lift">
+                <span class="eyebrow-label">01 · Register</span>
+                <h3 class="card-title" style="margin-top: 0.6rem;">Create an organization profile</h3>
+                <p class="muted-text">Share your organization name, contact details, and location through the dedicated provider portal.</p>
+            </article>
+            <article class="card card-lift">
+                <span class="eyebrow-label">02 · Get Verified</span>
+                <h3 class="card-title" style="margin-top: 0.6rem;">Admin review &amp; verification</h3>
+                <p class="muted-text">Every organization starts in pending review so youth users know who is behind each listing.</p>
+            </article>
+            <article class="card card-lift">
+                <span class="eyebrow-label">03 · Post</span>
+                <h3 class="card-title" style="margin-top: 0.6rem;">Submit &amp; manage listings</h3>
+                <p class="muted-text">Post internships, apprenticeships, workshops, and skill programs with clear skills, eligibility, and deadlines.</p>
+            </article>
+        </div>
+
+        <div class="action-row" style="margin-top: 1.75rem;">
+            <a href="{{ url_for('provider.register') }}" class="btn btn-primary">Register as Provider</a>
+            <a href="{{ url_for('provider.login') }}" class="btn btn-secondary">Provider Login</a>
+        </div>
+    </div>
+</section>
+
+<!-- 5. TRUST AND SAFETY -->
+<section class="story-section" aria-label="Trust and safety">
+    <div class="container">
+        <div class="story-header">
+            <span class="eyebrow-label">Trust and safety</span>
+            <h2 class="story-heading">Built with clear moderation from the ground up</h2>
+        </div>
+
+        <div class="split-grid-2">
+            <article class="card">
+                <span class="eyebrow-label">Moderation</span>
+                <h3 class="card-title" style="margin-top: 0.6rem;">Admin verification before publication</h3>
+                <p class="muted-text">
+                    Providers cannot self-approve listings. Every new or edited opportunity enters pending status until reviewed and approved by an administrator.
+                </p>
+            </article>
+            <article class="card">
+                <span class="eyebrow-label">Freshness</span>
+                <h3 class="card-title" style="margin-top: 0.6rem;">Expired listings removed from view</h3>
+                <p class="muted-text">
+                    Listings past their deadline or removed by moderators are kept out of public discovery so you only spend time on active opportunities.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 6. FAQ ACCORDION -->
+<section class="story-section story-section-alt" aria-label="Frequently asked questions">
+    <div class="container">
+        <div class="story-header">
+            <span class="eyebrow-label">Questions</span>
+            <h2 class="story-heading">Frequently asked</h2>
+        </div>
+
+        <div class="faq-list">
+            <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-1">
+                    <span>Who can register on Internzo?</span>
+                    <span class="faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-panel" id="faq-panel-1" hidden>
+                    Youth learners seeking internships or skill programs, and organizations offering verified opportunities. Admin accounts are managed separately and cannot be self-assigned.
+                </div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-2">
+                    <span>How are recommendations calculated?</span>
+                    <span class="faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-panel" id="faq-panel-2" hidden>
+                    Internzo uses transparent rule-based scoring that compares your skills, interests, education, and preferred location against approved listings.
+                </div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-3">
+                    <span>Why do provider listings start as pending?</span>
+                    <span class="faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-panel" id="faq-panel-3" hidden>
+                    All new and updated listings require administrator approval before appearing in public search and youth recommendations.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. FINAL CALL TO ACTION -->
+<section class="cta-band" aria-label="Get started">
+    <div class="container cta-inner">
+        <span class="eyebrow-label">Begin your search</span>
+        <h2 class="story-heading" style="margin-bottom: 1rem;">Ready to find your next step?</h2>
+        <p class="muted-text" style="margin-bottom: 1.75rem;">
+            Create a youth profile in minutes or explore approved opportunities right away.
+        </p>
+        <div class="hero-cta-row" style="justify-content: center;">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get started</a>
+            <a href="{{ url_for('listings.catalogue') }}" class="btn btn-secondary">Browse listings</a>
+        </div>
+    </div>
+</section>
+
 {% endif %}
 {% endblock %}

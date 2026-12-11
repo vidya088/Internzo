@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Provider Verification | Internzo{% endblock %}
+
+{% block content %}
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Trust &amp; safety</span>
+        <h1 class="page-title">Provider Verification</h1>
+        <p class="card-meta">Review organizations using their submitted profile information.</p>
+    </div>
+</section>
+
+<nav class="tab-bar" aria-label="Provider verification status">
+    {% for status in ['pending', 'verified', 'rejected'] %}
+        <a href="{{ url_for('admin.providers', status=status) }}"
+           class="tab {% if status_filter == status %}tab-active{% endif %}">{{ status|title }}</a>
+    {% endfor %}
+</nav>
+
+{% if providers %}
+    <section class="provider-admin-list">
+        {% for provider in providers %}
+            <article class="card provider-admin-card reveal-on-scroll">
+                <div class="applicant-card-top">
+                    <div>
+                        <span class="eyebrow-label">Organization</span>
+                        <h2 class="card-title">{{ provider.organizationName or 'Unnamed organization' }}</h2>
+                    </div>
+                    <span class="badge badge-{{ provider.verificationStatus }}">{{ provider.verificationStatus }}</span>
+                </div>
+                <div class="detail-grid">
+                    <p><strong>Contact:</strong> {{ provider.contact or 'Not provided' }}</p>
+                    <p><strong>Location:</strong> {{ provider.location or 'Not provided' }}</p>
+                    <p><strong>Account ID:</strong> <code>{{ provider.id }}</code></p>
+                </div>
+                {% if provider.verificationStatus != 'verified' %}
+                    <div class="action-row">
+                        <form method="POST" action="{{ url_for('admin.update_provider_verification', provider_id=provider.id) }}" class="inline-form">
+                            <input type="hidden" name="status" value="verified">
+                            <button type="submit" class="btn btn-primary">Verify organization</button>
+                        </form>
+                        {% if provider.verificationStatus != 'rejected' %}
+                            <form method="POST" action="{{ url_for('admin.update_provider_verification', provider_id=provider.id) }}" class="inline-form">
+                                <input type="hidden" name="status" value="rejected">
+                                <button type="submit" class="btn btn-danger">Reject verification</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="card empty-state">
+        <h2 class="card-title">No {{ status_filter }} providers</h2>
+        <p class="muted-text">Organizations with this verification status will appear here.</p>
+    </section>
+{% endif %}
+{% endblock %}

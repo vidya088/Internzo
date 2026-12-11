@@ -3,64 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Youth Skill & Internship Finder{% endblock %}</title>
+    <title>{% block title %}Internzo — Youth Skill &amp; Internship Finder{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block styles %}{% endblock %}
 </head>
-<body>
+<body class="{% if role %}role-{{ role }}{% endif %} {% block body_class %}{% endblock %}">
 
-    <header class="site-header">
+    <header class="site-header" id="site-header">
         <div class="container header-inner">
             <a href="/" class="brand">
-                🎓 Youth Skill &amp; Internship Finder
+                Internzo
             </a>
 
-            <nav class="nav-links">
+            <button
+                type="button"
+                class="nav-toggle"
+                id="nav-toggle"
+                aria-expanded="false"
+                aria-controls="primary-nav"
+                aria-label="Toggle navigation menu"
+            >
+                Menu
+            </button>
+
+            <nav class="nav-links" id="primary-nav" aria-label="Primary navigation">
                 {% if role == 'youth' %}
                     <a href="{{ url_for('youth.dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('youth.discover') }}">Discover</a>
+                    <a href="{{ url_for('skills.index') }}">Free Courses</a>
                     <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
                     <a href="{{ url_for('youth.profile') }}">Profile</a>
                     <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'provider' %}
                     <a href="{{ url_for('provider.dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('provider.listings') }}">My Listings</a>
+                    <a href="{{ url_for('provider.applicants') }}">Applicants</a>
                     <a href="{{ url_for('provider.new_listing') }}">Post New</a>
                     <a href="{{ url_for('provider.profile') }}">Profile</a>
                     <a href="{{ url_for('provider.logout') }}" class="nav-logout">Logout</a>
                 {% elif role == 'admin' %}
                     <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
                     <a href="{{ url_for('admin.listing_review', status='pending') }}">Review Listings</a>
+                    <a href="{{ url_for('admin.providers') }}">Providers</a>
+                    <a href="{{ url_for('admin.users') }}">Users</a>
+                    <a href="{{ url_for('admin.applications') }}">Applications</a>
                     <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
                 {% else %}
                     <a href="{{ url_for('auth.login') }}">Login</a>
                     <a href="{{ url_for('auth.register') }}">Register</a>
                     <a href="{{ url_for('provider.login') }}">Provider Login</a>
                     <a href="{{ url_for('provider.register') }}">Provider Register</a>
+                    <a href="{{ url_for('skills.index') }}">Free Courses</a>
                     <a href="{{ url_for('listings.catalogue') }}">Browse Listings</a>
                 {% endif %}
             </nav>
         </div>
     </header>
 
-    <main class="container main-content">
+    <main class="{% block main_class %}{% if role in ['youth', 'provider', 'admin'] %}workspace-main{% else %}container main-content{% endif %}{% endblock %}">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">{{ message }}</div>
-                {% endfor %}
+                <div class="flash-stack" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
             {% endif %}
         {% endwith %}
 
+        {% if role in ['youth', 'provider', 'admin'] %}
+            <div class="workspace-shell">
+                {% include "shared/workspace_sidebar.html" %}
+                <div class="workspace-content">
+        {% endif %}
+
         {% block content %}{% endblock %}
+
+        {% if role in ['youth', 'provider', 'admin'] %}
+                </div>
+            </div>
+        {% endif %}
     </main>
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; 2024 Youth Skill &amp; Internship Finder &mdash; Course Code: 1BCP308</p>
+            <p>&copy; 2024 Internzo &mdash; Youth Skill &amp; Internship Finder &middot; Course Code: 1BCP308</p>
         </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>

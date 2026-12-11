@@ -2,14 +2,19 @@
 {% block title %}Saved Opportunities{% endblock %}
 
 {% block content %}
-<h1 class="page-title">Saved Opportunities</h1>
-<p class="page-subtitle">Opportunities you have bookmarked.</p>
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Your shortlist</span>
+        <h1 class="page-title">Saved Opportunities</h1>
+        <p class="page-subtitle">Opportunities you have bookmarked.</p>
+    </div>
+</section>
 
 {% if listings %}
 {% set urgent_saved = listings | selectattr('deadline_soon') | list %}
 {% if urgent_saved %}
 <div class="alert alert-warning">
-    ⏰ <strong>Deadline Reminder:</strong>
+    <i data-lucide="alarm-clock" aria-hidden="true"></i> <strong>Deadline Reminder:</strong>
     {{ urgent_saved|length }} saved opportunit{{ 'y' if urgent_saved|length == 1 else 'ies' }}
     closing within the next 7 days!
 </div>
@@ -21,7 +26,7 @@
         <span class="card-title">{{ listing.title }}</span>
         <div>
             {% if listing.deadline_soon %}
-                <span class="badge badge-urgent">⚠ Deadline Soon</span>
+                <span class="badge badge-urgent"><i data-lucide="triangle-alert" aria-hidden="true"></i> Deadline Soon</span>
             {% endif %}
             {% if listing.status != 'approved' %}
                 <span class="badge badge-{{ listing.status }}">{{ listing.status | capitalize }}</span>
@@ -39,7 +44,7 @@
 
     <div class="card-actions">
         <!-- Apply (only if approved) -->
-        {% if listing.status == 'approved' %}
+        {% if listing.status == 'approved' and not listing.is_expired %}
         <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" style="display:inline">
             <button type="submit" class="btn btn-primary">Apply Now</button>
         </form>

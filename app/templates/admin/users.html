@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}User Directory | Internzo{% endblock %}
+
+{% block content %}
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Community</span>
+        <h1 class="page-title">User Directory</h1>
+        <p class="card-meta">Browse existing user profiles. Authentication credentials and role assignments are not exposed here.</p>
+    </div>
+    <span class="badge badge-approved">{{ users|length }} profile{% if users|length != 1 %}s{% endif %}</span>
+</section>
+
+<section class="card filter-card">
+    <form method="GET" action="{{ url_for('admin.users') }}" class="filter-form">
+        <div class="form-group">
+            <label for="q">Search profiles</label>
+            <input id="q" name="q" type="search" value="{{ query }}" placeholder="Name, email, role, or education">
+        </div>
+        <div class="action-row">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if query %}<a href="{{ url_for('admin.users') }}" class="btn btn-secondary">Clear</a>{% endif %}
+        </div>
+    </form>
+</section>
+
+{% if users %}
+    <div class="table-wrap card">
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Education</th><th>Location</th><th>Account</th></tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.name or 'Profile name not set' }}</td>
+                        <td>{{ user.email or '—' }}</td>
+                        <td><span class="badge badge-approved">{{ user.role or 'unspecified' }}</span></td>
+                        <td>{{ user.education or '—' }}</td>
+                        <td>{{ user.preferredLocation or '—' }}</td>
+                        <td>
+                            {% if user.role == 'youth' and user.account_status == 'active' %}
+                                <span class="badge badge-approved">Active</span>
+                                <form method="POST" action="{{ url_for('admin.update_user_access', user_id=user.id) }}" class="inline-form">
+                                    <input type="hidden" name="action" value="disable">
+                                    <button type="submit" class="btn btn-danger">Disable</button>
+                                </form>
+                            {% elif user.role == 'youth' and user.account_status == 'disabled' %}
+                                <span class="badge badge-removed">Disabled</span>
+                                <form method="POST" action="{{ url_for('admin.update_user_access', user_id=user.id) }}" class="inline-form">
+                                    <input type="hidden" name="action" value="enable">
+                                    <button type="submit" class="btn btn-secondary">Re-enable</button>
+                                </form>
+                            {% elif user.role == 'youth' %}
+                                <span class="badge badge-pending">{{ user.account_status|replace('-', ' ') }}</span>
+                            {% else %}
+                                <span class="muted-text">Profile only</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <section class="card empty-state">
+        <h2 class="card-title">No profiles found</h2>
+        <p class="muted-text">Try a different search or check back when users create profiles.</p>
+    </section>
+{% endif %}
+{% endblock %}

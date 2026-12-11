@@ -3,8 +3,9 @@
 {% block title %}Discover Opportunities | Youth Skill &amp; Internship Finder{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-header dashboard-hero">
     <div>
+        <span class="eyebrow-label">Find your next step</span>
         <h1 class="page-title">Discover Opportunities</h1>
         <p class="card-meta">
             Showing approved opportunities from the <code>listings</code> collection ranked by your youth profile
@@ -17,7 +18,7 @@
     </div>
 </section>
 
-<section class="card filter-card">
+<section class="card filter-card reveal-on-scroll">
     <form method="GET" action="{{ url_for('youth.discover') }}" class="filter-form">
         <div class="filter-grid">
             <div class="form-group" style="margin-bottom: 0;">
@@ -83,6 +84,7 @@
                     <span class="badge {% if listing.type == 'internship' %}badge-type-internship{% else %}badge-type-skill{% endif %}">
                         {{ listing.type | replace('-', ' ') | title if listing.type else 'Opportunity' }}
                     </span>
+                    {% if listing.is_expired %}<span class="badge badge-removed">Closed</span>{% endif %}
                     <span class="match-score {% if item.score >= 60 %}score-high{% elif item.score >= 30 %}score-medium{% else %}score-low{% endif %}">
                         {{ item.score }}% Match
                     </span>
@@ -90,9 +92,9 @@
 
                 <h2 class="card-title">{{ listing.title or 'Untitled Opportunity' }}</h2>
                 <p class="card-meta">
-                    📍 {{ listing.location or 'Not specified' }}
-                    {% if listing.duration %} &middot; ⏱ {{ listing.duration }}{% endif %}
-                    {% if listing.formatted_deadline %} &middot; 📅 {{ listing.formatted_deadline }}{% endif %}
+                    <i data-lucide="map-pin" aria-hidden="true"></i> {{ listing.location or 'Not specified' }}
+                    {% if listing.duration %} &middot; <i data-lucide="clock-3" aria-hidden="true"></i> {{ listing.duration }}{% endif %}
+                    {% if listing.formatted_deadline %} &middot; <i data-lucide="calendar-days" aria-hidden="true"></i> {{ listing.formatted_deadline }}{% endif %}
                 </p>
 
                 <p class="opportunity-desc">
@@ -125,6 +127,14 @@
                     <a href="{{ url_for('youth.listing_detail', listing_id=listing.id) }}" class="btn btn-primary">
                         View Details
                     </a>
+                    {% if not listing.is_expired %}
+                        <form method="POST" action="{{ url_for('youth.save_listing', listing_id=listing.id) }}" class="inline-form">
+                            <button type="submit" class="btn btn-secondary" aria-label="Save {{ listing.title }}">Save</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" class="inline-form">
+                            <button type="submit" class="btn btn-secondary" aria-label="Apply to {{ listing.title }}">Apply</button>
+                        </form>
+                    {% endif %}
                 </div>
             </article>
         {% endfor %}
