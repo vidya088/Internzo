@@ -300,7 +300,7 @@ def login():
         ).strip()
         if not api_key:
             return _login_error_response(
-                "FIREBASE_API_KEY is not configured. Set it in your .env file to enable password login.",
+                "FIREBASE_API_KEY is not configured in the application environment.",
                 500,
                 email,
             )

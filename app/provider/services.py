@@ -19,7 +19,11 @@ from typing import Any
 from firebase_admin import auth as firebase_auth_module
 from firebase_admin.exceptions import FirebaseError
 
-from app.firebase_config import get_auth, get_db
+from app.firebase_config import (
+    get_auth,
+    get_db,
+    get_firebase_web_config as _build_firebase_web_config,
+)
 
 try:
     from google.api_core.exceptions import GoogleAPIError
@@ -74,20 +78,7 @@ class ProviderServiceError(Exception):
 
 def get_firebase_web_config() -> dict[str, str]:
     """Return optional Firebase Web SDK config from environment variables."""
-    api_key = os.environ.get("FIREBASE_API_KEY", "").strip()
-    auth_domain = os.environ.get("FIREBASE_AUTH_DOMAIN", "").strip()
-    project_id = os.environ.get("FIREBASE_PROJECT_ID", "").strip()
-    app_id = os.environ.get("FIREBASE_APP_ID", "").strip()
-    if not (api_key and auth_domain and project_id):
-        return {}
-    config = {
-        "apiKey": api_key,
-        "authDomain": auth_domain,
-        "projectId": project_id,
-    }
-    if app_id:
-        config["appId"] = app_id
-    return config
+    return _build_firebase_web_config() or {}
 
 
 def _clean_text(value: Any) -> str:
@@ -425,8 +416,8 @@ def authenticate_with_email_password(
     api_key = os.environ.get("FIREBASE_API_KEY", "").strip()
     if not api_key:
         raise ProviderServiceError(
-            "Firebase Web API key (FIREBASE_API_KEY) is not configured in .env "
-            "for email/password sign-in."
+            "Firebase Web API key (FIREBASE_API_KEY) is not configured in the "
+            "application environment for email/password sign-in."
         )
 
     id_token = _sign_in_via_firebase_rest(cleaned_email, password, api_key)

@@ -1,5 +1,6 @@
 """Tests for the Catalogue & Listing Module (routes, filters, and Firestore integration)."""
 
+import os
 from datetime import datetime, timedelta, timezone
 import unittest
 from unittest.mock import MagicMock, patch
@@ -299,7 +300,18 @@ class ListingsModuleTestCase(unittest.TestCase):
 
     def test_missing_service_account_key_handled_gracefully(self):
         # Exercises real app.firebase_config.get_db() when serviceAccountKey.json is absent
-        with patch("app.firebase_config.os.path.exists", return_value=False), \
+        isfile = os.path.isfile
+
+        def isfile_without_service_account(path):
+            if str(path).endswith("serviceAccountKey.json"):
+                return False
+            return isfile(path)
+
+        with patch.dict("os.environ", {"FIREBASE_SERVICE_ACCOUNT_JSON": ""}), \
+             patch(
+                 "app.firebase_config.os.path.isfile",
+                 side_effect=isfile_without_service_account,
+             ), \
              patch("app.firebase_config._db", None), \
              patch("app.firebase_config.firebase_admin._apps", {}):
             resp = self.client.get("/listings")

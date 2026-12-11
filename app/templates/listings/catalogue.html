@@ -220,7 +220,7 @@
 <section class="card empty-state">
     {% if error %}
         <h2>Opportunities Unavailable</h2>
-        <p>Connect Firebase Firestore by placing <code>serviceAccountKey.json</code> in the project root to view live listings.</p>
+        <p>Firebase Firestore is not configured. Set <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> or provide a local <code>serviceAccountKey.json</code> file to view live listings.</p>
     {% elif has_active_filters %}
         <h2>No Matching Opportunities Found</h2>
         <p>Try adjusting or clearing your search keywords and filter selections.</p>

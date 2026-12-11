@@ -1,6 +1,6 @@
 import os
 from flask import Flask, jsonify, session
-from app.firebase_config import get_db, init_firebase
+from app.firebase_config import get_db, get_firebase_web_config, init_firebase
 
 try:
     from dotenv import load_dotenv
@@ -10,32 +10,28 @@ except ImportError:
     pass
 
 
-def _build_firebase_web_config():
-    api_key = os.getenv("FIREBASE_API_KEY", "").strip()
-    auth_domain = os.getenv("FIREBASE_AUTH_DOMAIN", "").strip()
-    project_id = os.getenv("FIREBASE_PROJECT_ID", "").strip()
-    app_id = os.getenv("FIREBASE_APP_ID", "").strip()
-    if api_key and auth_domain and project_id:
-        cfg = {
-            "apiKey": api_key,
-            "authDomain": auth_domain,
-            "projectId": project_id,
-        }
-        if app_id:
-            cfg["appId"] = app_id
-        return cfg
-    return None
-
-
 def create_app():
     app = Flask(__name__)
+    is_production = os.getenv("APP_ENV", "development").strip().lower() == "production"
+    secret_key = os.getenv("FLASK_SECRET_KEY", "").strip()
+    if is_production and not secret_key:
+        raise RuntimeError("FLASK_SECRET_KEY must be configured in production.")
+
     app.config["SECRET_KEY"] = (
-        os.getenv("FLASK_SECRET_KEY")
-        or os.getenv("SECRET_KEY")
+        secret_key
+        or os.getenv("SECRET_KEY", "").strip()
         or "dev-internzo-secret-key-change-in-production"
     )
+    app.config["SESSION_COOKIE_SECURE"] = is_production
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["FIREBASE_API_KEY"] = os.getenv("FIREBASE_API_KEY", "").strip()
-    app.config["FIREBASE_WEB_CONFIG"] = _build_firebase_web_config()
+    app.config["FIREBASE_WEB_CONFIG"] = get_firebase_web_config()
+    if is_production and not app.config["FIREBASE_WEB_CONFIG"]:
+        raise RuntimeError(
+            "FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN, and FIREBASE_PROJECT_ID "
+            "must be configured in production."
+        )
 
     init_firebase()
 
@@ -47,6 +43,7 @@ def create_app():
             "current_user_id": session.get("user_id"),
             "current_user_name": session.get("name"),
             "current_email": session.get("email"),
+            "firebase_web_config": app.config["FIREBASE_WEB_CONFIG"],
         }
 
     @app.route("/health")
