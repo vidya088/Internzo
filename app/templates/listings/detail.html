@@ -106,6 +106,14 @@
             </div>
 
             <div class="detail-actions">
+                {% if role == 'youth' and not listing.is_expired %}
+                    <form method="POST" action="{{ url_for('youth.save_listing', listing_id=listing.id) }}" class="inline-form">
+                        <button type="submit" class="btn btn-secondary">Save</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" class="inline-form">
+                        <button type="submit" class="btn btn-primary">Apply Now</button>
+                    </form>
+                {% endif %}
                 <!-- Integration hook: Saved & Applications modules can mount Save / Apply buttons here using listing.id -->
                 <button type="button" class="btn btn-secondary" id="copy-listing-link">Copy Link</button>
                 <a href="{{ url_for('listings.catalogue') }}" class="btn btn-primary">Explore More Opportunities</a>

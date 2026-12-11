@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from functools import wraps
 from typing import Callable
 
@@ -15,6 +16,7 @@ from flask import (
     url_for,
 )
 
+from app.firebase_config import get_db
 from app.provider import provider
 from app.provider.services import (
     ALLOWED_LISTING_STATUSES,
@@ -201,6 +203,80 @@ def dashboard():
         counts=counts,
         provider_email=session.get("email", ""),
         provider_uid=uid,
+    )
+
+
+@provider.route("/applicants")
+@provider_required
+def applicants():
+    """Show applications only for opportunities owned by the signed-in provider."""
+    uid = _get_current_provider_uid()
+    try:
+        owned_listings, _ = get_provider_listings(uid)
+        db = get_db()
+        applicant_rows = []
+        for listing in owned_listings:
+            application_docs = (
+                db.collection("applications")
+                .where("listingId", "==", listing["id"])
+                .stream()
+            )
+            for application_doc in application_docs:
+                application = dict(application_doc.to_dict() or {})
+                applicant_id = application.get("userId")
+                user_doc = (
+                    db.collection("users").document(applicant_id).get()
+                    if applicant_id
+                    else None
+                )
+                applicant = user_doc.to_dict() if user_doc and user_doc.exists else {}
+                applied_on = application.get("appliedOn")
+                if hasattr(applied_on, "to_datetime"):
+                    applied_on = applied_on.to_datetime()
+                if isinstance(applied_on, datetime):
+                    if applied_on.tzinfo is None:
+                        applied_on = applied_on.replace(tzinfo=timezone.utc)
+                    applied_date = applied_on.strftime("%d %b %Y")
+                    sort_date = applied_on.timestamp()
+                else:
+                    if isinstance(applied_on, str):
+                        try:
+                            parsed_date = datetime.fromisoformat(applied_on.replace("Z", "+00:00"))
+                        except ValueError:
+                            parsed_date = None
+                        if parsed_date:
+                            if parsed_date.tzinfo is None:
+                                parsed_date = parsed_date.replace(tzinfo=timezone.utc)
+                            sort_date = parsed_date.timestamp()
+                        else:
+                            sort_date = 0
+                    else:
+                        sort_date = 0
+                    applied_date = str(applied_on) if applied_on else "Date not recorded"
+                applicant_skills = applicant.get("skills") or []
+                if not isinstance(applicant_skills, list):
+                    applicant_skills = [str(applicant_skills)]
+                applicant_rows.append({
+                    "name": applicant.get("name") or "Youth applicant",
+                    "email": applicant.get("email") or "",
+                    "education": applicant.get("education") or "",
+                    "skills": applicant_skills,
+                    "listing_title": listing.get("title") or "Opportunity",
+                    "status": str(application.get("status") or "pending").lower(),
+                    "applied_date": applied_date,
+                    "sort_date": sort_date,
+                })
+        applicant_rows.sort(key=lambda row: row["sort_date"], reverse=True)
+        for row in applicant_rows:
+            row.pop("sort_date")
+    except (ProviderServiceError, FileNotFoundError) as exc:
+        flash(str(exc), "danger")
+        applicant_rows = []
+
+    return render_template(
+        "provider/applicants.html",
+        applicants=applicant_rows,
+        applicant_count=len(applicant_rows),
     )
 
 

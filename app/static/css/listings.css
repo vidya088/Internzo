@@ -1,6 +1,5 @@
 /* ============================================================
-   Catalogue & Listing Module Styles – listings.css
-   Follows the shared design system in style.css
+   Catalogue & Listing Module Styles — Dark Cinematic Theme
    ============================================================ */
 
 /* ---------- Catalogue Hero & Type Pills ---------- */
@@ -9,16 +8,17 @@
 }
 
 .catalogue-hero-text h1 {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #1e3a8a;
+    font-family: var(--font-heading);
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 400;
+    color: var(--ivory);
     margin-bottom: 0.35rem;
 }
 
 .catalogue-hero-text p {
-    color: #4b5563;
-    font-size: 0.98rem;
-    margin-bottom: 1rem;
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    margin-bottom: 1.1rem;
 }
 
 .type-pills {
@@ -29,31 +29,32 @@
 
 .type-pill {
     display: inline-block;
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    background-color: #ffffff;
-    color: #1e3a8a;
-    border: 1px solid #cbd5e1;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    padding: 0.42rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.84rem;
+    font-weight: 500;
+    background-color: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-thin);
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .type-pill:hover {
-    background-color: #dbeafe;
-    border-color: #93c5fd;
+    background-color: rgba(245, 241, 232, 0.08);
+    border-color: var(--border-strong);
+    color: var(--ivory);
     text-decoration: none;
 }
 
 .type-pill.active {
-    background-color: #1e40af;
-    color: #ffffff;
-    border-color: #1e40af;
+    background-color: var(--ivory);
+    color: var(--bg-base);
+    border-color: var(--ivory);
 }
 
 /* ---------- Search & Filter Panel ---------- */
 .filter-panel {
-    padding: 1.25rem 1.5rem;
+    padding: 1.35rem 1.5rem;
 }
 
 .filter-grid {
@@ -81,12 +82,12 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+    margin-bottom: 1.1rem;
 }
 
 .results-count {
     font-size: 0.92rem;
-    color: #4b5563;
+    color: var(--text-muted);
 }
 
 .active-filters {
@@ -99,23 +100,24 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    background-color: #dbeafe;
-    color: #1e40af;
+    background-color: var(--gold-soft);
+    color: #f5d88c;
+    border: 1px solid rgba(201, 162, 75, 0.35);
     font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
+    font-weight: 500;
+    padding: 0.24rem 0.72rem;
+    border-radius: var(--radius-pill);
 }
 
 .chip-remove {
-    color: #1e3a8a;
-    font-weight: 700;
+    color: var(--ivory);
+    font-weight: 600;
     line-height: 1;
     padding: 0 0.1rem;
 }
 
 .chip-remove:hover {
-    color: #b91c1c;
+    color: #fecaca;
     text-decoration: none;
 }
 
@@ -130,13 +132,12 @@
     display: flex;
     flex-direction: column;
     margin-bottom: 0;
-    border: 1px solid #e5e7eb;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform var(--transition), border-color var(--transition);
 }
 
 .listing-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(30, 58, 138, 0.08);
+    transform: translateY(-3px);
+    border-color: rgba(201, 162, 75, 0.45);
 }
 
 .listing-card-header {
@@ -148,17 +149,19 @@
 }
 
 .listing-title {
-    font-size: 1.15rem;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 500;
     margin-bottom: 0.5rem;
 }
 
 .listing-title a {
-    color: #1e3a8a;
+    color: var(--ivory);
 }
 
 .listing-title a:hover {
-    color: #2563eb;
-    text-decoration: underline;
+    color: var(--gold-bright);
+    text-decoration: none;
 }
 
 .listing-meta {
@@ -166,11 +169,13 @@
     flex-wrap: wrap;
     gap: 0.35rem 1rem;
     margin-bottom: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }
 
 .listing-description {
     font-size: 0.92rem;
-    color: #374151;
+    color: var(--text-muted);
     margin-bottom: 0.9rem;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -181,34 +186,40 @@
 /* ---------- Type Tags & Skill Chips ---------- */
 .type-tag {
     display: inline-block;
-    padding: 0.22rem 0.65rem;
-    border-radius: 6px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    background-color: #dbeafe;
-    color: #1e40af;
+    padding: 0.24rem 0.72rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    background-color: rgba(201, 162, 75, 0.12);
+    color: #f1dc9f;
+    border: 1px solid rgba(201, 162, 75, 0.3);
 }
 
 .type-internship {
-    background-color: #dbeafe;
-    color: #1e40af;
+    background-color: rgba(201, 162, 75, 0.12);
+    color: #f1dc9f;
+    border-color: rgba(201, 162, 75, 0.3);
 }
 
 .type-apprenticeship {
-    background-color: #ede9fe;
-    color: #5b21b6;
+    background-color: rgba(229, 199, 121, 0.1);
+    color: #e5c779;
+    border-color: rgba(229, 199, 121, 0.3);
 }
 
 .type-workshop {
-    background-color: #ffedd5;
-    color: #9a3412;
+    background-color: var(--gold-soft);
+    color: #f5d88c;
+    border-color: rgba(201, 162, 75, 0.35);
 }
 
 .type-skill-development,
-.type-skill-development-course {
-    background-color: #ccfbf1;
-    color: #0f766e;
+.type-skill-development-course,
+.type-course {
+    background-color: rgba(201, 162, 75, 0.08);
+    color: #d7bd7a;
+    border-color: rgba(201, 162, 75, 0.24);
 }
 
 .skills-list {
@@ -220,33 +231,33 @@
 
 .skill-tag {
     display: inline-block;
-    padding: 0.2rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--radius-pill);
     font-size: 0.78rem;
     font-weight: 500;
-    background-color: #f3f4f6;
-    color: #374151;
-    border: 1px solid #e5e7eb;
-    transition: background-color 0.15s, border-color 0.15s;
+    background-color: rgba(245, 241, 232, 0.07);
+    color: var(--ivory);
+    border: 1px solid var(--border-thin);
+    transition: background-color var(--transition), border-color var(--transition);
 }
 
 a.skill-tag:hover {
-    background-color: #dbeafe;
-    border-color: #93c5fd;
-    color: #1e40af;
+    background-color: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--gold-bright);
     text-decoration: none;
 }
 
 .skill-tag-more {
-    background-color: #ffffff;
-    color: #6b7280;
+    background-color: transparent;
+    color: var(--text-muted);
 }
 
 /* ---------- Card Footer & Deadlines ---------- */
 .listing-card-footer {
     margin-top: auto;
     padding-top: 0.85rem;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--border-thin);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -256,16 +267,16 @@ a.skill-tag:hover {
 
 .deadline-info {
     font-size: 0.85rem;
-    color: #374151;
+    color: var(--text-muted);
 }
 
 .deadline-expired {
-    color: #b91c1c;
+    color: #fca5a5;
 }
 
 .deadline-note {
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* ---------- Empty State ---------- */
@@ -275,13 +286,14 @@ a.skill-tag:hover {
 }
 
 .empty-state h2 {
-    color: #1e3a8a;
-    font-size: 1.25rem;
+    font-family: var(--font-heading);
+    color: var(--ivory);
+    font-size: 1.45rem;
     margin-bottom: 0.5rem;
 }
 
 .empty-state p {
-    color: #4b5563;
+    color: var(--text-muted);
     margin-bottom: 1.25rem;
 }
 
@@ -291,18 +303,18 @@ a.skill-tag:hover {
 }
 
 .back-link {
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: #1e40af;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--gold-bright);
 }
 
 .detail-card {
-    padding: 1.75rem;
+    padding: 2rem;
 }
 
 .detail-header {
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-thin);
     margin-bottom: 1.25rem;
 }
 
@@ -315,15 +327,16 @@ a.skill-tag:hover {
 }
 
 .detail-title {
-    font-size: 1.65rem;
-    font-weight: 700;
-    color: #1e3a8a;
-    line-height: 1.3;
+    font-family: var(--font-heading);
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    font-weight: 400;
+    color: var(--ivory);
+    line-height: 1.25;
     margin-bottom: 0.45rem;
 }
 
 .detail-provider {
-    color: #4b5563;
+    color: var(--text-muted);
     font-size: 0.95rem;
 }
 
@@ -335,25 +348,25 @@ a.skill-tag:hover {
 }
 
 .summary-item {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
+    background-color: rgba(11, 18, 32, 0.55);
+    border: 1px solid var(--border-thin);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
 }
 
 .summary-label {
     display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #6b7280;
+    letter-spacing: 0.12em;
+    color: var(--gold);
     margin-bottom: 0.25rem;
 }
 
 .summary-value {
     font-size: 0.95rem;
-    color: #1f2937;
+    color: var(--ivory);
 }
 
 .detail-section {
@@ -361,26 +374,27 @@ a.skill-tag:hover {
 }
 
 .detail-section h2 {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #1e3a8a;
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--ivory);
     margin-bottom: 0.55rem;
 }
 
 .detail-description {
-    color: #2d2d2d;
+    color: var(--text-muted);
     white-space: pre-line;
     font-size: 0.97rem;
 }
 
 .muted-text {
-    color: #6b7280;
+    color: var(--text-muted);
     font-size: 0.92rem;
 }
 
 .detail-footer {
     padding-top: 1.25rem;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--border-thin);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -390,7 +404,7 @@ a.skill-tag:hover {
 
 .detail-status-meta {
     font-size: 0.9rem;
-    color: #4b5563;
+    color: var(--text-muted);
 }
 
 .detail-actions {
@@ -425,10 +439,10 @@ a.skill-tag:hover {
     }
 
     .detail-card {
-        padding: 1.25rem;
+        padding: 1.35rem;
     }
 
     .detail-title {
-        font-size: 1.35rem;
+        font-size: 1.4rem;
     }
 }

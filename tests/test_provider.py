@@ -90,6 +90,8 @@ class FakeFirestoreDB:
         self.collections: dict[str, dict[str, dict]] = {
             "providers": {},
             "listings": {},
+            "applications": {},
+            "users": {},
         }
         self._collection_objs = {
             name: FakeCollection(store)
@@ -162,10 +164,14 @@ class ProviderModuleTestCase(unittest.TestCase):
         self.db_patcher = patch(
             "app.provider.services.get_db", return_value=self.fake_db
         )
+        self.routes_db_patcher = patch(
+            "app.provider.routes.get_db", return_value=self.fake_db
+        )
         self.auth_patcher = patch(
             "app.provider.services.get_auth", return_value=self.fake_auth
         )
         self.db_patcher.start()
+        self.routes_db_patcher.start()
         self.auth_patcher.start()
 
         self.app = create_app()
@@ -175,6 +181,7 @@ class ProviderModuleTestCase(unittest.TestCase):
 
     def tearDown(self):
         self.db_patcher.stop()
+        self.routes_db_patcher.stop()
         self.auth_patcher.stop()
 
     def _register_default_provider(self):
@@ -212,6 +219,68 @@ class ProviderModuleTestCase(unittest.TestCase):
         with self.client.session_transaction() as sess:
             self.assertEqual(sess["uid"], uid)
             self.assertEqual(sess["role"], "provider")
+
+    def test_applicant_tracking_is_limited_to_provider_owned_listings(self):
+        self.fake_db.collections["listings"].update({
+            "owned-listing": {
+                "providerId": "provider-1",
+                "title": "Owned Internship",
+                "description": "Owned role",
+                "type": "internship",
+                "skills": ["Python"],
+                "eligibility": "Students",
+                "duration": "3 months",
+                "deadline": "2026-12-31",
+                "location": "Remote",
+                "status": "approved",
+            },
+            "other-listing": {
+                "providerId": "provider-2",
+                "title": "Other Provider Listing",
+                "description": "Private to another provider",
+                "type": "internship",
+                "skills": ["Design"],
+                "eligibility": "Students",
+                "duration": "2 months",
+                "deadline": "2026-12-31",
+                "location": "Remote",
+                "status": "approved",
+            },
+        })
+        self.fake_db.collections["applications"].update({
+            "owned-application": {
+                "userId": "youth-1",
+                "listingId": "owned-listing",
+                "appliedOn": "2026-04-01",
+                "status": "pending",
+            },
+            "other-application": {
+                "userId": "youth-2",
+                "listingId": "other-listing",
+                "appliedOn": "2026-04-02",
+                "status": "pending",
+            },
+        })
+        self.fake_db.collections["users"].update({
+            "youth-1": {
+                "name": "Youth One",
+                "email": "youth@example.org",
+                "education": "Undergraduate",
+                "skills": ["Python"],
+            },
+            "youth-2": {"name": "Youth Two", "email": "other@example.org"},
+        })
+        with self.client.session_transaction() as sess:
+            sess["uid"] = "provider-1"
+            sess["user_id"] = "provider-1"
+            sess["role"] = "provider"
+
+        response = self.client.get("/provider/applicants")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Youth One", response.data)
+        self.assertIn(b"Owned Internship", response.data)
+        self.assertNotIn(b"Youth Two", response.data)
+        self.assertNotIn(b"Other Provider Listing", response.data)
 
     def test_registration_validation_and_duplicate_email(self):
         bad_pw = self.client.post(

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Free Courses &amp; Certifications | Internzo{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skills.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="page-header skills-header">
+    <div>
+        <span class="eyebrow-label">Learn without limits</span>
+        <h1 class="page-title">Free Courses &amp; Certifications</h1>
+        <p class="card-meta">
+            Explore hand-picked learning resources organized by skill and topic.
+            {% if profile %}
+                Ranked using your saved skills and interests.
+            {% elif profile_load_error %}
+                Your profile match is temporarily unavailable.
+            {% elif role == 'youth' %}
+                Add your profile skills and interests to see personalized match levels.
+            {% else %}
+                Sign in and add your profile skills and interests to see personalized match levels.
+            {% endif %}
+        </p>
+        {% if profile %}
+            <p class="skills-access-note">Match levels compare your skills and interests with each topic.</p>
+        {% endif %}
+    </div>
+    {% if role == 'youth' %}
+        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-secondary">Update My Profile</a>
+    {% elif not role %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Sign in for Matches</a>
+    {% endif %}
+</section>
+
+<p class="skills-access-note">
+    Every listed course can be studied for free. Some providers may charge for optional certificates or exams.
+</p>
+
+{% if role == 'youth' and not profile and not profile_load_error %}
+    <div class="alert alert-info">
+        Complete your learner profile to see course matches.
+        <a href="{{ url_for('youth.create_profile') }}">Create your profile</a>
+    </div>
+{% endif %}
+
+<section class="card skills-filter-card">
+    <form method="get" action="{{ url_for('skills.index') }}" class="skills-filter-form">
+        <div class="form-group">
+            <label for="topic">Search topics or courses</label>
+            <input
+                type="search"
+                id="topic"
+                name="topic"
+                value="{{ topic_query }}"
+                placeholder="e.g. Python, design, cloud"
+            >
+        </div>
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category }}" {% if category_filter == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Find Courses</button>
+        {% if topic_query or category_filter %}
+            <a href="{{ url_for('skills.index') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+{% if topics %}
+    <section class="skills-topic-list" aria-label="Course topics">
+        {% for topic in topics %}
+            <article class="card skills-topic-card">
+                <div class="skills-topic-heading">
+                    <div>
+                        <span class="skills-category">{{ topic.category }}</span>
+                        <h2 class="card-title">{{ topic.topic }}</h2>
+                        <p class="muted-text">{{ topic.summary }}</p>
+                    </div>
+                    {% if topic.score is not none %}
+                        <span class="match-score {% if topic.score >= 70 %}score-high{% elif topic.score >= 35 %}score-medium{% else %}score-low{% endif %}">
+                            {{ topic.match_level|title }} match &middot; {{ topic.score }}%
+                        </span>
+                    {% else %}
+                        <span class="match-score score-low">Add skills for match</span>
+                    {% endif %}
+                </div>
+
+                {% if topic.matched_skills or topic.matched_interests %}
+                    <p class="skills-match-reason">
+                        Matches your
+                        {% if topic.matched_skills %}skills: {{ topic.matched_skills | join(', ') }}{% endif %}
+                        {% if topic.matched_skills and topic.matched_interests %}; {% endif %}
+                        {% if topic.matched_interests %}interests: {{ topic.matched_interests | join(', ') }}{% endif %}
+                    </p>
+                {% endif %}
+
+                <div class="skills-resource-list">
+                    {% for resource in topic.resources %}
+                        <article class="skills-resource">
+                            <div class="skills-resource-content">
+                                <div class="skills-resource-meta">
+                                    <span class="skills-resource-kind">{{ resource.kind }}</span>
+                                    <span>{{ resource.level }}</span>
+                                </div>
+                                <h3>{{ resource.title }}</h3>
+                                <p class="muted-text">{{ resource.provider }}</p>
+                                <span class="skills-free-label">Free to learn</span>
+                            </div>
+                            {% if resource.score is not none %}
+                                <span class="match-score skills-resource-match {% if resource.score >= 70 %}score-high{% elif resource.score >= 35 %}score-medium{% else %}score-low{% endif %}">
+                                    {{ resource.match_level|title }} &middot; {{ resource.score }}% match
+                                </span>
+                            {% endif %}
+                            <a
+                                href="{{ resource.url }}"
+                                class="btn btn-secondary skills-resource-link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Open course
+                            </a>
+                        </article>
+                    {% endfor %}
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="card empty-state">
+        <h2 class="card-title">No courses found</h2>
+        <p class="muted-text">Try another topic or choose a different category.</p>
+        <a href="{{ url_for('skills.index') }}" class="btn btn-secondary">Browse all topics</a>
+    </section>
+{% endif %}
+{% endblock %}

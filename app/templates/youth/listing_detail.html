@@ -14,6 +14,7 @@
                 {{ listing.type | replace('-', ' ') | title if listing.type else 'Opportunity' }}
             </span>
             <span class="badge badge-approved">{{ listing.status }}</span>
+            {% if listing.is_expired %}<span class="badge badge-removed">Closed</span>{% endif %}
         </div>
         <span class="match-score {% if match.score >= 60 %}score-high{% elif match.score >= 30 %}score-medium{% else %}score-low{% endif %}">
             {{ match.score }}% Profile Match
@@ -22,9 +23,9 @@
 
     <h1 class="page-title">{{ listing.title or 'Untitled Opportunity' }}</h1>
     <p class="card-meta">
-        📍 {{ listing.location or 'Not specified' }}
-        {% if listing.duration %} &middot; ⏱ Duration: {{ listing.duration }}{% endif %}
-        {% if listing.formatted_deadline %} &middot; 📅 Deadline: {{ listing.formatted_deadline }}{% endif %}
+        <i data-lucide="map-pin" aria-hidden="true"></i> {{ listing.location or 'Not specified' }}
+        {% if listing.duration %} &middot; <i data-lucide="clock-3" aria-hidden="true"></i> Duration: {{ listing.duration }}{% endif %}
+        {% if listing.formatted_deadline %} &middot; <i data-lucide="calendar-days" aria-hidden="true"></i> Deadline: {{ listing.formatted_deadline }}{% endif %}
     </p>
 
     <div class="detail-section">
@@ -80,7 +81,17 @@
 
     <div class="action-row" style="margin-top: 1.5rem;">
         <a href="{{ url_for('youth.discover') }}" class="btn btn-secondary">Browse More Opportunities</a>
-        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-primary">Update My Skills</a>
+        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-secondary">Update My Skills</a>
+        {% if not listing.is_expired %}
+            <form method="POST" action="{{ url_for('youth.save_listing', listing_id=listing.id) }}" class="inline-form">
+                <button type="submit" class="btn btn-secondary">Save Opportunity</button>
+            </form>
+            <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" class="inline-form">
+                <button type="submit" class="btn btn-primary">Apply Now</button>
+            </form>
+        {% else %}
+            <span class="small-note">This opportunity has closed.</span>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

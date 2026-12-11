@@ -7,6 +7,7 @@ import sys
 import types
 import unittest
 from dataclasses import dataclass
+from datetime import date, timedelta
 from unittest.mock import patch
 
 # Allow running tests in environments where firebase-admin is not yet installed
@@ -18,6 +19,9 @@ if "firebase_admin" not in sys.modules:
     fb_mod.auth = types.SimpleNamespace()
     fb_mod.initialize_app = lambda cred: None
     sys.modules["firebase_admin"] = fb_mod
+    fb_exceptions = types.ModuleType("firebase_admin.exceptions")
+    fb_exceptions.FirebaseError = type("FirebaseError", (Exception,), {})
+    sys.modules["firebase_admin.exceptions"] = fb_exceptions
 
 from app import create_app
 from app.youth.recommendations import (
@@ -27,6 +31,7 @@ from app.youth.recommendations import (
     recommend_opportunities,
     score_listing,
 )
+from app.skills.catalog import filter_skill_topics
 
 
 class EmailAlreadyExistsError(Exception):
@@ -42,6 +47,7 @@ class FakeUserRecord:
     uid: str
     email: str
     display_name: str = ""
+    disabled: bool = False
 
 
 class FakeAuthClient:
@@ -74,6 +80,9 @@ class FakeAuthClient:
         if rec:
             self.passwords_by_email.pop(rec.email, None)
 
+    def get_user(self, uid: str) -> FakeUserRecord:
+        return self.users_by_uid[uid]
+
     def verify_id_token(self, id_token: str) -> dict:
         if id_token not in self.tokens:
             raise InvalidIdTokenError("Invalid token")
@@ -104,6 +113,9 @@ class FakeDocumentRef:
     def set(self, data: dict) -> None:
         self._store[self.id] = copy.deepcopy(data)
 
+    def delete(self) -> None:
+        self._store.pop(self.id, None)
+
 
 class FakeQuery:
     def __init__(self, store: dict[str, dict], field: str, op: str, value):
@@ -130,6 +142,11 @@ class FakeCollectionRef:
     def where(self, field: str, op: str, value):
         return FakeQuery(self._store, field, op, value)
 
+    def add(self, data: dict):
+        doc_id = f"auto_{len(self._store) + 1}"
+        self._store[doc_id] = copy.deepcopy(data)
+        return FakeDocumentRef(self._store, doc_id), FakeDocumentSnapshot(doc_id, data)
+
 
 class FakeFirestoreDB:
     """In-memory Firestore double restricted to expected collections."""
@@ -148,6 +165,22 @@ class FakeFirestoreDB:
 
 class RecommendationLogicTests(unittest.TestCase):
     """Unit tests for rule-based recommendation engine and schema builders."""
+
+    def test_skill_courses_match_profile_terms_without_substring_false_positives(self):
+        topics = filter_skill_topics(
+            user_skills=["Python", "Figma", "Java"],
+            user_interests=["Data Science"],
+        )
+        by_slug = {topic["slug"]: topic for topic in topics}
+
+        self.assertEqual(by_slug["python"]["score"], 23)
+        self.assertEqual(by_slug["python"]["resources"][0]["score"], 23)
+        self.assertEqual(by_slug["ui-ux-design"]["matched_skills"], ["Figma"])
+        self.assertEqual(by_slug["data-science-ml"]["matched_interests"], ["Data Science"])
+        self.assertNotIn("Java", by_slug["javascript"]["matched_skills"])
+
+        unpersonalized = filter_skill_topics()
+        self.assertIsNone(unpersonalized[0]["score"])
 
     def test_parse_comma_list_deduplicates_and_cleans(self):
         parsed = parse_comma_list(" Python, flask , python, ,  HTML 5 , ")
@@ -355,7 +388,10 @@ class YouthModuleIntegrationTests(unittest.TestCase):
         self.patchers = [
             patch("app.auth.routes.get_auth", return_value=self.fake_auth),
             patch("app.auth.routes.get_db", return_value=self.fake_db),
+            patch("app.youth.routes.get_auth", return_value=self.fake_auth),
             patch("app.youth.routes.get_db", return_value=self.fake_db),
+            patch("app.skills.routes.get_db", return_value=self.fake_db),
+            patch("app.provider.services.get_db", return_value=self.fake_db),
         ]
         for p in self.patchers:
             p.start()
@@ -572,6 +608,116 @@ class YouthModuleIntegrationTests(unittest.TestCase):
         detail_pending = self.client.get("/youth/listings/list_pending", follow_redirects=False)
         self.assertEqual(detail_pending.status_code, 302)
         self.assertIn("/youth/discover", detail_pending.headers["Location"])
+
+    def test_save_apply_tracking_and_dashboard_stats_use_firestore_records(self):
+        self.fake_db.collections["listings"]["list_py"]["deadline"] = (
+            date.today() + timedelta(days=30)
+        ).isoformat()
+        self.client.post(
+            "/register",
+            data={
+                "name": "Aarav Patel",
+                "email": "aarav@example.com",
+                "password": "password123",
+                "confirm_password": "password123",
+                "role": "youth",
+                "skills": "Python",
+            },
+        )
+        self.fake_db.collections["listings"]["expired-listing"] = {
+            "providerId": "prov_1",
+            "title": "Closed Internship",
+            "description": "Already closed",
+            "type": "internship",
+            "skills": ["Python"],
+            "eligibility": "Students",
+            "duration": "3 months",
+            "deadline": "2020-01-01",
+            "location": "Remote",
+            "status": "approved",
+        }
+
+        saved = self.client.post("/youth/save/list_py")
+        self.assertEqual(saved.status_code, 302)
+        self.assertEqual(len(self.fake_db.collections["saved"]), 1)
+
+        rejected_expired_save = self.client.post("/youth/save/expired-listing")
+        self.assertEqual(rejected_expired_save.status_code, 302)
+        self.assertEqual(len(self.fake_db.collections["saved"]), 1)
+
+        applied = self.client.post("/youth/apply/list_py")
+        self.assertEqual(applied.status_code, 302)
+        self.assertEqual(len(self.fake_db.collections["applications"]), 1)
+        rejected_expired_application = self.client.post("/youth/apply/expired-listing")
+        self.assertEqual(rejected_expired_application.status_code, 302)
+        self.assertEqual(len(self.fake_db.collections["applications"]), 1)
+        expired_detail = self.client.get("/youth/listings/expired-listing")
+        self.assertEqual(expired_detail.status_code, 200)
+        self.assertIn(b"This opportunity has closed.", expired_detail.data)
+        self.assertNotIn(b"Apply Now", expired_detail.data)
+        duplicate = self.client.post("/youth/apply/list_py")
+        self.assertEqual(duplicate.status_code, 302)
+        self.assertEqual(len(self.fake_db.collections["applications"]), 1)
+
+        dashboard = self.client.get("/youth/dashboard")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b"Total Applications", dashboard.data)
+        self.assertIn(b"Saved Opportunities", dashboard.data)
+        self.assertIn(b"Python &amp; Flask Web Internship", dashboard.data)
+
+        saved_doc_id = next(iter(self.fake_db.collections["saved"]))
+        removed = self.client.post(f"/youth/unsave/{saved_doc_id}")
+        self.assertEqual(removed.status_code, 302)
+        self.assertEqual(self.fake_db.collections["saved"], {})
+
+    def test_disabled_firebase_account_cannot_reuse_youth_session(self):
+        self.client.post(
+            "/register",
+            data={
+                "name": "Disabled Youth",
+                "email": "disabled@example.com",
+                "password": "password123",
+                "confirm_password": "password123",
+                "role": "youth",
+            },
+        )
+        self.fake_auth.users_by_uid["uid_1"].disabled = True
+        response = self.client.get("/youth/dashboard")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login", response.headers["Location"])
+        with self.client.session_transaction() as session:
+            self.assertNotIn("user_id", session)
+        login = self.client.post(
+            "/login",
+            data={"idToken": "token_uid_1", "email": "disabled@example.com"},
+        )
+        self.assertEqual(login.status_code, 403)
+        self.assertIn(b"disabled", login.data.lower())
+
+    def test_skills_catalog_is_public_and_personalizes_course_matches(self):
+        public_resp = self.client.get("/skills")
+        self.assertEqual(public_resp.status_code, 200)
+        self.assertIn(b"Free Courses &amp; Certifications", public_resp.data)
+        self.assertIn(b"Python Course", public_resp.data)
+        self.assertIn(b"Sign in for Matches", public_resp.data)
+
+        self.client.post(
+            "/register",
+            data={
+                "name": "Learning Youth",
+                "email": "learning@example.com",
+                "password": "password123",
+                "confirm_password": "password123",
+                "role": "youth",
+                "skills": "Python",
+                "interests": "Web Development",
+            },
+        )
+        personalized_resp = self.client.get("/skills")
+        self.assertEqual(personalized_resp.status_code, 200)
+        self.assertIn(b"High match", personalized_resp.data)
+        self.assertIn(b"70% match", personalized_resp.data)
+        self.assertIn(b"skills: Python", personalized_resp.data)
 
     def test_duplicate_email_registration_and_unauthenticated_guards(self):
         # Unauthenticated youth routes redirect to /login

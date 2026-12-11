@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants | Internzo{% endblock %}
+
+{% block content %}
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Talent pipeline</span>
+        <h1 class="page-title">Applicants</h1>
+        <p class="card-meta">Review youth applications submitted to your organization’s opportunities.</p>
+    </div>
+    <span class="badge badge-pending">{{ applicant_count }} application{% if applicant_count != 1 %}s{% endif %}</span>
+</section>
+
+{% if applicants %}
+    <section class="applicant-list">
+        {% for applicant in applicants %}
+            <article class="card applicant-card reveal-on-scroll">
+                <div class="applicant-card-top">
+                    <div>
+                        <span class="eyebrow-label">Applicant</span>
+                        <h2 class="card-title">{{ applicant.name }}</h2>
+                        {% if applicant.email %}<p class="card-meta">{{ applicant.email }}</p>{% endif %}
+                    </div>
+                    <span class="badge badge-{{ applicant.status }}">{{ applicant.status }}</span>
+                </div>
+                <p><strong>Opportunity:</strong> {{ applicant.listing_title }}</p>
+                {% if applicant.education %}<p class="muted-text"><strong>Education:</strong> {{ applicant.education }}</p>{% endif %}
+                {% if applicant.skills %}
+                    <div class="tag-list">
+                        {% for skill in applicant.skills %}
+                            <span class="tag-pill">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="small-note">Applied {{ applicant.applied_date }}</p>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="card empty-state">
+        <i data-lucide="inbox" aria-hidden="true"></i>
+        <h2 class="card-title">No applications yet</h2>
+        <p class="muted-text">Applications to your published opportunities will appear here.</p>
+    </section>
+{% endif %}
+{% endblock %}

@@ -19,9 +19,12 @@ from flask import (
     session,
     url_for,
 )
+from firebase_admin import auth as firebase_auth
+from firebase_admin.exceptions import FirebaseError
 
 from app.auth import auth
 from app.firebase_config import get_auth, get_db
+from app.listings.services import get_approved_listings
 from app.youth.recommendations import (
     ALLOWED_SELF_ROLES,
     VALID_ROLES,
@@ -122,7 +125,15 @@ def index():
     """Home route: redirects logged-in youth to dashboard, shows landing page otherwise."""
     if session.get("user_id") and session.get("role") == "youth":
         return redirect(url_for("youth.dashboard"))
-    return render_template("index.html")
+    featured_listings, error = get_approved_listings()
+    featured_listings = [
+        listing for listing in featured_listings if not listing.get("is_expired")
+    ][:3]
+    return render_template(
+        "index.html",
+        featured_listings=featured_listings[:3],
+        featured_listings_unavailable=bool(error),
+    )
 
 
 @auth.route("/register", methods=["GET", "POST"])
@@ -309,6 +320,14 @@ def login():
     uid = decoded_token.get("uid") or decoded_token.get("sub")
     if not uid:
         return _login_error_response("Unable to verify user identity from token.", 401, email)
+    try:
+        auth_user = auth_client.get_user(uid)
+    except firebase_auth.UserNotFoundError:
+        return _login_error_response("This Firebase account no longer exists.", 401, email)
+    except FirebaseError as exc:
+        return _login_error_response(f"Unable to verify account access: {exc}", 503, email)
+    if auth_user.disabled:
+        return _login_error_response("This account has been disabled.", 403, email)
 
     token_email = str(decoded_token.get("email") or email).strip().lower()
     token_name = str(decoded_token.get("name") or "").strip()

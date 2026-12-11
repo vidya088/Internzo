@@ -2,8 +2,13 @@
 {% block title %}My Applications{% endblock %}
 
 {% block content %}
-<h1 class="page-title">My Applications</h1>
-<p class="page-subtitle">Track the status of all your submitted applications and upcoming deadlines.</p>
+<section class="page-header dashboard-hero">
+    <div>
+        <span class="eyebrow-label">Your journey</span>
+        <h1 class="page-title">My Applications</h1>
+        <p class="page-subtitle">Track the status of all your submitted applications and upcoming deadlines.</p>
+    </div>
+</section>
 
 {% if applications %}
 {% set urgent_apps = [] %}
@@ -15,7 +20,7 @@
 
 {% if urgent_apps %}
 <div class="alert alert-warning">
-    ⏰ <strong>Deadline Reminder:</strong>
+    <i data-lucide="alarm-clock" aria-hidden="true"></i> <strong>Deadline Reminder:</strong>
     {{ urgent_apps|length }} of your tracked opportunit{{ 'y has' if urgent_apps|length == 1 else 'ies have' }}
     a deadline closing within the next 7 days.
     <a href="{{ url_for('youth.deadlines') }}">View all upcoming deadlines →</a>
@@ -31,7 +36,7 @@
         <span class="card-title">{{ listing.title if listing.title else 'Listing Unavailable' }}</span>
         <div>
             {% if listing and listing.deadline_soon %}
-                <span class="badge badge-urgent">⚠ Closes {{ listing.deadline_str }}</span>
+                <span class="badge badge-urgent"><i data-lucide="triangle-alert" aria-hidden="true"></i> Closes {{ listing.deadline_str }}</span>
             {% endif %}
             <span class="badge badge-{{ app.status }}">{{ (app.status or 'pending') | capitalize }}</span>
         </div>
@@ -47,7 +52,7 @@
     {% endif %}
 
     <div class="application-meta">
-        <span>📅 Applied on: <strong>{{ app.appliedOn_str }}</strong></span>
+        <span><i data-lucide="calendar-days" aria-hidden="true"></i> Applied on: <strong>{{ app.appliedOn_str }}</strong></span>
     </div>
 
     <!-- Application Status Bar -->

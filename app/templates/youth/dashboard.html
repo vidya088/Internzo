@@ -3,8 +3,9 @@
 {% block title %}Youth Dashboard | Youth Skill &amp; Internship Finder{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="dashboard-hero page-header">
     <div>
+        <span class="eyebrow-label">Your next move</span>
         <h1 class="page-title">Welcome, {{ profile.name or 'Youth Explorer' }}</h1>
         <p class="card-meta">
             Role: <span class="badge badge-approved">{{ profile.role }}</span>
@@ -17,8 +18,10 @@
         </p>
     </div>
     <div class="action-row">
-        <a href="{{ url_for('youth.discover') }}" class="btn btn-primary">Explore All Opportunities</a>
-        <a href="{{ url_for('youth.profile', edit=1) }}" class="btn btn-secondary">Edit Profile</a>
+        <a href="{{ url_for('youth.discover') }}" class="btn btn-primary">
+            Explore opportunities <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <a href="{{ url_for('skills.index') }}" class="btn btn-secondary">Free learning</a>
     </div>
 </section>
 
@@ -42,21 +45,25 @@
 {% endif %}
 
 <section class="stats-grid">
-    <div class="card stat-card">
-        <div class="stat-value">{{ stats.total_approved }}</div>
-        <div class="stat-label">Approved Opportunities</div>
+    <div class="card stat-card dashboard-stat-card">
+        <i data-lucide="send" aria-hidden="true"></i>
+        <div class="stat-value" data-count-up="{{ stats.total_applications }}">{{ stats.total_applications }}</div>
+        <div class="stat-label">Total Applications</div>
     </div>
-    <div class="card stat-card">
-        <div class="stat-value">{{ stats.matched_count }}</div>
+    <div class="card stat-card dashboard-stat-card">
+        <i data-lucide="bookmark" aria-hidden="true"></i>
+        <div class="stat-value" data-count-up="{{ stats.saved_count }}">{{ stats.saved_count }}</div>
+        <div class="stat-label">Saved Opportunities</div>
+    </div>
+    <div class="card stat-card dashboard-stat-card">
+        <i data-lucide="activity" aria-hidden="true"></i>
+        <div class="stat-value" data-count-up="{{ stats.active_applications }}">{{ stats.active_applications }}</div>
+        <div class="stat-label">Active Applications</div>
+    </div>
+    <div class="card stat-card dashboard-stat-card">
+        <i data-lucide="sparkles" aria-hidden="true"></i>
+        <div class="stat-value" data-count-up="{{ stats.matched_count }}">{{ stats.matched_count }}</div>
         <div class="stat-label">Profile Matches</div>
-    </div>
-    <div class="card stat-card">
-        <div class="stat-value">{{ stats.skills_count }}</div>
-        <div class="stat-label">Your Skills</div>
-    </div>
-    <div class="card stat-card">
-        <div class="stat-value">{{ stats.interests_count }}</div>
-        <div class="stat-label">Your Interests</div>
     </div>
 </section>
 
@@ -93,6 +100,60 @@
     </div>
 </section>
 
+<section class="detail-grid dashboard-section">
+    <article class="card reveal-on-scroll">
+        <div class="section-header-inline">
+            <div>
+                <span class="eyebrow-label">Your profile</span>
+                <h2 class="card-title">Skill focus</h2>
+            </div>
+            <a href="{{ url_for('youth.profile', edit=1) }}">Refine profile</a>
+        </div>
+        <p class="muted-text">Profile alignment across learning topics, based on your saved skills and interests.</p>
+        {% if skill_focus %}
+            <div class="skill-focus-list">
+                {% for topic in skill_focus %}
+                    <div class="skill-focus-row">
+                        <span>{{ topic.topic }}</span>
+                        <strong>{{ topic.score }}%</strong>
+                        <div class="skill-focus-track" role="progressbar" aria-label="{{ topic.topic }} profile alignment" aria-valuenow="{{ topic.score }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="skill-focus-fill" style="width: {{ topic.score }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="small-note">Add skills and interests to see your learning focus here.</p>
+        {% endif %}
+    </article>
+
+    <article class="card reveal-on-scroll">
+        <div class="section-header-inline">
+            <div>
+                <span class="eyebrow-label">Your journey</span>
+                <h2 class="card-title">Recent activity</h2>
+            </div>
+            <a href="{{ url_for('youth.applications') }}">All applications</a>
+        </div>
+        {% if recent_activity %}
+            <ul class="activity-list">
+                {% for activity in recent_activity %}
+                    <li class="activity-item">
+                        <span class="activity-icon"><i data-lucide="send" aria-hidden="true"></i></span>
+                        <span>
+                            <strong>{{ activity.title }}</strong><br>
+                            <span class="muted-text">Application {{ activity.status }}</span>
+                        </span>
+                        <time class="activity-date">{{ activity.date }}</time>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="small-note">Your submitted applications will appear here.</p>
+        {% endif %}
+    </article>
+</section>
+
 <section class="recommendations-section">
     <div class="section-header-inline" style="margin-bottom: 1rem;">
         <div>
@@ -113,6 +174,7 @@
                         <span class="badge {% if listing.type == 'internship' %}badge-type-internship{% else %}badge-type-skill{% endif %}">
                             {{ listing.type | replace('-', ' ') | title if listing.type else 'Opportunity' }}
                         </span>
+                        {% if listing.is_expired %}<span class="badge badge-removed">Closed</span>{% endif %}
                         <span class="match-score {% if item.score >= 60 %}score-high{% elif item.score >= 30 %}score-medium{% else %}score-low{% endif %}">
                             {{ item.score }}% Match
                         </span>
@@ -120,9 +182,9 @@
 
                     <h3 class="card-title">{{ listing.title or 'Untitled Opportunity' }}</h3>
                     <p class="card-meta">
-                        📍 {{ listing.location or 'Location not specified' }}
-                        {% if listing.duration %} &middot; ⏱ {{ listing.duration }}{% endif %}
-                        {% if listing.formatted_deadline %} &middot; 📅 {{ listing.formatted_deadline }}{% endif %}
+                        <i data-lucide="map-pin" aria-hidden="true"></i> {{ listing.location or 'Location not specified' }}
+                        {% if listing.duration %} &middot; <i data-lucide="clock-3" aria-hidden="true"></i> {{ listing.duration }}{% endif %}
+                        {% if listing.formatted_deadline %} &middot; <i data-lucide="calendar-days" aria-hidden="true"></i> {{ listing.formatted_deadline }}{% endif %}
                     </p>
 
                     <p class="opportunity-desc">
@@ -153,6 +215,14 @@
                         <a href="{{ url_for('youth.listing_detail', listing_id=listing.id) }}" class="btn btn-primary">
                             View Details
                         </a>
+                        {% if not listing.is_expired %}
+                            <form method="POST" action="{{ url_for('youth.save_listing', listing_id=listing.id) }}" class="inline-form">
+                                <button type="submit" class="btn btn-secondary">Save</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('youth.apply', listing_id=listing.id) }}" class="inline-form">
+                                <button type="submit" class="btn btn-secondary">Apply</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
