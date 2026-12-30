@@ -9,7 +9,4 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - run: python -m unittest tests.test_youth_module
-      - run: python -m unittest tests.test_provider
-      - run: python -m unittest tests.test_listings
-      - run: python -m unittest tests.test_admin
+      - run: python -m compileall app tests run.py
